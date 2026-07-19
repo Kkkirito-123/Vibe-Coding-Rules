@@ -2,23 +2,23 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A minimal GitHub template for specification-driven, disciplined AI-assisted
-coding.
-
-It provides one thin entry file and one authoritative rule file. The rules focus
-on clear ownership, minimal file creation, stable dependency direction, safe
-changes, and evidence-based validation.
+A minimal, adaptive GitHub template for disciplined AI-assisted development.
+It starts small, records verified repository facts, and adds specifications,
+module guides, scripts, or roadmaps only when the project actually needs them.
 
 ## Files
 
 ```text
-AGENTS.md          AI entry pointer
-CLAUDE.md          English authority
-CLAUDE.zh-CN.md    Chinese translation
+AGENTS.md          Cross-agent English authority
+AGENTS.zh-CN.md    Human-facing Chinese translation
+CLAUDE.md          Claude Code import of AGENTS.md
 README.md          English introduction
 README.zh-CN.md    Chinese introduction
 .gitignore         Minimal local-file protection
 ```
+
+The template contains no runtime, framework, generated source tree, mandatory
+documentation hierarchy, or fixed architecture style.
 
 ## Create a Repository
 
@@ -29,30 +29,72 @@ gh repo create my-project \
   --clone
 ```
 
-GitHub Template copies these files into the new repository. No runtime, framework,
-code generator, or project directory layout is imposed.
+GitHub templates are snapshots. Later updates to this template do not
+automatically modify repositories that were already created from it.
 
-Before substantive work, add only confirmed project-specific directory owners,
-commands, and sensitive areas to the final section of `CLAUDE.md`. Keep the rule
-chain short and do not create extra planning or documentation trees by default.
+## First Bootstrap
 
-## Default Workflow
+Give the coding agent this instruction before substantive work:
 
 ```text
-idea -> product delta -> approval -> product specification and MVP design
-     -> vertical slice -> validation -> pull request -> main -> feedback
+Read AGENTS.md. Inspect the repository, then replace its complete Template
+Repository Profile with verified project facts and synchronize AGENTS.zh-CN.md.
+Replace template-specific README content when product facts are confirmed. Do not
+invent commands or create empty directories and documents. Present the product
+delta, MVP scope, planned files, acceptance criteria, and risks for my approval
+before implementation. Before declaring the first vertical slice complete,
+recheck and update the profile with the directories, commands, and validation
+that actually landed.
 ```
 
-The template does not create empty product, source, test, or documentation trees.
-After a product is confirmed, the agent may create populated English authority
-documents and synchronized Chinese translations for the product specification and
-current MVP technical design. Later requirements update the active documents
-rather than creating `v2` or `final` copies.
+The project profile should contain only facts that help an agent act correctly:
+repository positioning, real directory owners, canonical commands, sensitive
+areas, compatibility constraints, and validation expectations.
 
-An approved repository bootstrap may establish the initial `main`. Subsequent
-substantive work uses one scoped branch and pull request per coherent objective by
-default. Current documents describe the accepted state, commits preserve
-snapshots, and pull requests record rationale, review, and validation.
+## Adaptive Workflow
 
-GitHub templates are snapshots. Later template updates do not automatically flow
-into repositories already created from it.
+```text
+idea -> product delta -> approval -> bootstrap or design when needed
+     -> working vertical slice -> validation -> pull request -> merge -> feedback
+```
+
+- A small documented-behavior fix does not require a new PRD.
+- A user-visible feature starts with a concise product delta and updates active
+  specifications or technical design only when durable ownership is needed.
+- Public API, schema, security, permission, expensive-provider, and core-stack
+  changes require explicit technical approval and a migration or rollback path.
+- After bootstrap, a scoped branch and pull request are recommended for completed
+  features and other substantive changes. They are not mandatory when the project
+  or user approves direct delivery; the same diff review and validation still
+  apply.
+
+## Grow by Evidence
+
+| Project state | Add only what is justified |
+| --- | --- |
+| Small repository | One root rule authority; no module guide; retain only supported thin tool adapters, translations, README, source, and tests |
+| Standard product | Populated product or technical design documents for approved durable decisions |
+| Large repository or monorepo | Module-level `AGENTS.md` for independently owned subtrees with distinct commands, technology, architecture, or risk |
+| Repeated complex operations | A canonical `Makefile`, package script, or `scripts/` entry point |
+| Long-lived multi-PR program | One roadmap whose status is not duplicated elsewhere |
+
+Do not automatically create a fixed `docs/` tree, status/TODO files, ADR folders,
+or scripts. Backlogs belong in Issues or the selected tracker; current change
+evidence belongs in diffs and commits, with pull requests used when helpful;
+executable behavior belongs in code and tests; runtime progress belongs in
+durable application state.
+
+## Design Influences
+
+This template adopts three useful patterns without copying any project wholesale:
+
+- repository-specific operational facts and sensitive boundaries, as demonstrated
+  by [OpenGUI](https://github.com/Kkkirito-123/OpenGUI)
+- a cross-agent root orientation layer with module-local depth, as demonstrated by
+  [DeerFlow](https://github.com/bytedance/deer-flow)
+- Kimi Code-style durable, AI-readable project knowledge and reproducible
+  commands, applied progressively instead of pre-creating a large-project
+  document tree
+
+The result is a shared guide that can support a new MVP and continue scaling as
+the repository gains real modules, owners, commands, and risks.
