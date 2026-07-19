@@ -1,5 +1,7 @@
 # Vibe Coding Rules
 
+[English](README.md) | **简体中文**
+
 这是一套面向证据驱动 AI 编码、产物与目标项目技术栈无关的规则。可选的本地 Rulekit
 需要 Python 3.9 或更高版本；通过 GitHub Template 创建仓库，不代表目标项目必须使用
 Python。

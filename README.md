@@ -1,5 +1,7 @@
 # Vibe Coding Rules
 
+**English** | [简体中文](README.zh-CN.md)
+
 A technology-neutral ruleset for evidence-driven AI coding. The generated rules
 do not require a particular target-project stack. The optional local rulekit
 requires Python 3.9 or newer; creating a repository through GitHub Template does
