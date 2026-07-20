@@ -35,7 +35,10 @@ AGENTS.zh-CN.md       面向人的中文翻译
 CLAUDE.md             Claude Code 对 AGENTS.md 的轻量导入
 README.md             英文使用指南和设计依据
 README.zh-CN.md       中文使用指南
+LICENSE               本仓库原创内容的 MIT 许可条款
+ATTRIBUTIONS.md        已审计的外部来源与许可证清单
 .agents/skills/       六个仓库级工作流 Skill
+.github/workflows/    对 PR 和 main 分支推送执行只读验证
 scripts/              规则包的标准库验证和回归测试
 .gitignore            最小本地文件保护
 ```
@@ -141,6 +144,7 @@ Agent 或 Skill 路由、关键质量门、生成代码归属、许可证或分�
 ```bash
 python3 scripts/test_validate_rules.py
 python3 scripts/validate-rules.py --template
+python3 scripts/validate-rules.py
 ```
 
 Windows PowerShell 把 `python3` 替换为 `py -3`。验证器需要 Python 3 和 Git，但不需要第三方
@@ -150,6 +154,10 @@ Python 包。模板模式检查模板采用文件、Skill Frontmatter 与 UI 元
 staged 与 unstaged Git 空白错误。一旦暂存了任意规则变化，其他可发布规则变化也必须全部暂存；
 验证器不会把 index 与工作区混合状态认证为一个完整快照。它不宣称能验证翻译语义完全一致，也
 不会发起网络请求；外部来源的当前内容重要时需要单独检查。
+
+GitHub Actions 会通过 `.github/workflows/validate.yml`，对每个 Pull Request 和推送到 `main`
+的修改执行相同的三项检查，并只授予仓库内容读取权限。引用的 GitHub 官方 Actions 固定到
+不可变提交，并记录在 `ATTRIBUTIONS.md`。
 
 初始化替换模板专属 README 后，派生项目使用便携核心检查：
 
@@ -188,11 +196,15 @@ python3 scripts/validate-rules.py
   [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)
   用于研究工作流与编码纪律；最后一个是社区整理，并非 Andrej Karpathy 官方仓库。
 
-## 许可证状态
+以上所有来源的完整清单、固定版本、许可证状态、使用范围和纳入判断统一维护在
+[`ATTRIBUTIONS.md`](ATTRIBUTIONS.md)。
 
-本仓库目前没有根 `LICENSE`。Public 只表示公开可见，不自动授予复制、修改或再分发权；维护者
-需要先选择许可证，才能把本模板表述为开源项目。
+## 许可证与归属
 
-被研究项目继续受各自条款约束。其中 [OpenGUI 使用 Business Source License 1.1](https://github.com/Core-Mate/OpenGUI/blob/main/LICENSE)，
-Change Date 为 2030-04-29；[DeerFlow 使用 MIT](https://github.com/bytedance/deer-flow/blob/main/LICENSE)。
-这些许可证不会自动许可本模板。
+本仓库原创实现与文字采用 [MIT License](LICENSE)，版权声明为
+`Copyright (c) 2026 Kkkirito-123`。复制或分发全部或实质性部分时必须保留该版权和许可声明。
+
+外部作品继续受各自条款约束，不会被本仓库重新许可为 MIT。除标准许可证声明外，本仓库未
+内嵌第三方源代码、图片或实质性表达段落；所有研究来源、核验版本、许可证状态和仅作参考的
+边界见 [`ATTRIBUTIONS.md`](ATTRIBUTIONS.md)。以后若复制或修改第三方材料，发布前必须完成
+兼容性审查并保留全部必需声明。

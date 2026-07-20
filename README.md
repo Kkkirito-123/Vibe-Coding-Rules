@@ -38,7 +38,10 @@ AGENTS.zh-CN.md       Human-facing Chinese translation
 CLAUDE.md             Thin Claude Code import of AGENTS.md
 README.md             English adoption guide and design rationale
 README.zh-CN.md       Chinese adoption guide
+LICENSE               MIT terms for this repository's original work
+ATTRIBUTIONS.md        Audited external-source and license register
 .agents/skills/       Six repository-scoped workflow Skills
+.github/workflows/    Read-only validation for PRs and main-branch pushes
 scripts/              Standard-library validation and regression tests
 .gitignore            Minimal local-file protection
 ```
@@ -169,6 +172,7 @@ source and tests.
 ```bash
 python3 scripts/test_validate_rules.py
 python3 scripts/validate-rules.py --template
+python3 scripts/validate-rules.py
 ```
 
 On Windows PowerShell, replace `python3` with `py -3`. The validator requires
@@ -182,6 +186,11 @@ staged, every other publishable rule change must be staged too; the validator
 will not certify a mixed index/working-tree snapshot. It does not claim semantic
 translation equivalence and makes no network requests; review external sources
 separately when their current content matters.
+
+GitHub Actions runs the same three checks from
+`.github/workflows/validate.yml` for every pull request and push to `main` with
+read-only repository permissions. The referenced official GitHub Actions are
+pinned to immutable commits and recorded in `ATTRIBUTIONS.md`.
 
 After bootstrap replaces template-only README content, derived projects use the
 portable core check:
@@ -231,14 +240,20 @@ not upstream project text or code:
   were reviewed for workflow and coding-discipline patterns. The last project is
   a community interpretation, not an official Andrej Karpathy repository.
 
-## License Status
+The complete, revision-pinned source inventory, license status, usage scope,
+and inclusion decision for every reference above are maintained in
+[`ATTRIBUTIONS.md`](ATTRIBUTIONS.md).
 
-This repository currently has no root `LICENSE`. Public visibility alone does
-not grant permission to copy, modify, or redistribute it. The maintainer must
-choose a license before presenting the template as open source.
+## License and Attribution
 
-Reviewed upstream projects keep their own terms. In particular,
-[OpenGUI uses Business Source License 1.1](https://github.com/Core-Mate/OpenGUI/blob/main/LICENSE)
-with a 2030-04-29 Change Date, while
-[DeerFlow uses MIT](https://github.com/bytedance/deer-flow/blob/main/LICENSE).
-Those licenses do not license this template.
+The repository's original implementation and prose are licensed under the
+[MIT License](LICENSE), copyright 2026 Kkkirito-123. Copies or substantial
+portions must retain that copyright and permission notice.
+
+External works remain under their own terms and are not relicensed under MIT.
+Apart from standard license notices, no third-party source code, image, or
+substantial expressive passage is vendored here. See
+[`ATTRIBUTIONS.md`](ATTRIBUTIONS.md) for all researched sources, their audited
+license status, and the exact reference-only boundary. Any future copied or
+modified third-party material must receive a compatibility review and every
+required notice before publication.

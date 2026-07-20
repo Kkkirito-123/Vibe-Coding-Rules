@@ -35,7 +35,11 @@ During bootstrap:
    unchanged template or retain irrelevant sections.
 4. Keep `CLAUDE.md` as a thin import, retain the repository Skills, and
    synchronize only the translations or tool adapters the project actually uses.
-5. Before the first vertical slice is complete, inspect the landed code again and
+5. Preserve the existing `LICENSE` notice for retained template material and
+   retain or update `ATTRIBUTIONS.md` while its referenced design or
+   interoperability sources remain relevant. A project-wide license change
+   requires an explicit maintainer decision and a compatibility review.
+6. Before the first vertical slice is complete, inspect the landed code again and
    update the guide with the architecture, directories, commands, boundaries,
    and validation that now exist.
 
@@ -208,8 +212,11 @@ AGENTS.zh-CN.md       Human-facing Chinese translation
 CLAUDE.md             Thin Claude Code import of AGENTS.md
 README.md             English adoption guide and design rationale
 README.zh-CN.md       Chinese adoption guide
+LICENSE               MIT terms for this repository's original work
+ATTRIBUTIONS.md        External-source, license, and inclusion-scope register
 .agents/skills/       Requirement, bootstrap, delivery, implementation,
                       guide-sync, and explicit-publication workflows
+.github/workflows/    Read-only GitHub Actions validation for PRs and main
 scripts/              Standard-library validation and regression tests
 .gitignore            Minimal local-file protection
 ```
@@ -218,10 +225,16 @@ scripts/              Standard-library validation and regression tests
 
 - The template does not impose a framework, fixed documentation tree, universal
   TDD, mandatory PR workflow, or automatic PRD generation.
-- Public visibility is not a license. This repository currently has no root
-  `LICENSE`; reviewed upstream licenses do not grant rights to this template.
+- This repository's original work is available under the root MIT `LICENSE`.
+  External sources and their independently applicable terms are recorded in
+  `ATTRIBUTIONS.md`; they are not relicensed by this repository. Copies or
+  substantial portions of retained template material must preserve the MIT
+  copyright and permission notice.
 - Run `python3 scripts/validate-rules.py --template` after changing this
   template. The validator needs Python 3 and Git, but no third-party Python
   package. When changing the validator, first run
   `python3 scripts/test_validate_rules.py`. Also review external links when their
   content matters; validation intentionally makes no network requests.
+- `.github/workflows/validate.yml` runs the regression tests plus template and
+  portable validation for pull requests and pushes to `main`, using read-only
+  repository permissions. Run the same checks locally before publication.
