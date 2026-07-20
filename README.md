@@ -37,19 +37,46 @@ automatically modify repositories that were already created from it.
 Give the coding agent this instruction before substantive work:
 
 ```text
-Read AGENTS.md. Inspect the repository, then replace its complete Template
-Repository Profile with verified project facts and synchronize AGENTS.zh-CN.md.
-Replace template-specific README content when product facts are confirmed. Do not
-invent commands or create empty directories and documents. Present the product
-delta, MVP scope, planned files, acceptance criteria, and risks for my approval
-before implementation. Before declaring the first vertical slice complete,
-recheck and update the profile with the directories, commands, and validation
-that actually landed.
+Read AGENTS.md and inspect the repository. Present the product delta, users, MVP,
+non-goals, planned files, acceptance criteria, and risks for my approval. After
+approval, rewrite the complete AGENTS.md as a concise project-specific guide using
+only verified current facts; do not append a profile to the template rules or
+retain irrelevant sections. Include the real high-level architecture, main flow,
+directory responsibilities, commands, boundaries, and validation only when they
+exist. Keep CLAUDE.md as the thin @AGENTS.md import and synchronize only the
+translations the project keeps. Replace template README content when product
+facts are confirmed. Do not invent commands or create empty directories or
+documents. Before declaring the first vertical slice complete, inspect the landed
+code again and update the guide with what actually exists.
 ```
 
-The project profile should contain only facts that help an agent act correctly:
-repository positioning, real directory owners, canonical commands, sensitive
-areas, compatibility constraints, and validation expectations.
+The resulting guide should be an operational map, not a generic handbook. Choose
+only the sections that help an agent work safely in the repository:
+
+```text
+Repository Positioning
+High-Level Architecture / Main Flow
+Repository Map
+Canonical Commands
+Architecture / Compatibility / Security Boundaries
+Sensitive Areas and Runtime Truths
+Validation
+Module Guide Links
+```
+
+Omit any section that has no useful verified content.
+
+## Keep Architecture Current
+
+Update the relevant root or module `AGENTS.md` in the same change when code changes
+the repository layout or ownership, service topology, primary flow or entry point,
+dependency direction, public protocol, compatibility or security boundary,
+canonical command, or validation requirement.
+
+Do not update it for an internal refactor or small bug fix that leaves those facts
+unchanged. Update `README.md` for user-facing setup or behavior. Add a deeper
+architecture document only when durable detail no longer fits the orientation
+guide, and link to it instead of duplicating it.
 
 ## Adaptive Workflow
 
@@ -72,7 +99,7 @@ idea -> product delta -> approval -> bootstrap or design when needed
 
 | Project state | Add only what is justified |
 | --- | --- |
-| Small repository | One root rule authority; no module guide; retain only supported thin tool adapters, translations, README, source, and tests |
+| Small repository | One concise root rule authority; no module guide; retain only supported thin tool adapters, translations, README, source, and tests |
 | Standard product | Populated product or technical design documents for approved durable decisions |
 | Large repository or monorepo | Module-level `AGENTS.md` for independently owned subtrees with distinct commands, technology, architecture, or risk |
 | Repeated complex operations | A canonical `Makefile`, package script, or `scripts/` entry point |
@@ -88,9 +115,10 @@ durable application state.
 
 This template adopts three useful patterns without copying any project wholesale:
 
-- repository-specific operational facts and sensitive boundaries, as demonstrated
-  by [OpenGUI](https://github.com/Core-Mate/OpenGUI)
-- a cross-agent root orientation layer with module-local depth, as demonstrated by
+- concise repository-specific architecture, operational facts, and sensitive
+  boundaries, as demonstrated by [OpenGUI](https://github.com/Core-Mate/OpenGUI)
+- a cross-agent root orientation layer, thin `CLAUDE.md` import, and module-local
+  depth for genuinely large repositories, as demonstrated by
   [DeerFlow](https://github.com/bytedance/deer-flow)
 - Kimi Code-style durable, AI-readable project knowledge and reproducible
   commands, applied progressively instead of pre-creating a large-project
