@@ -89,7 +89,7 @@ durable application state.
 This template adopts three useful patterns without copying any project wholesale:
 
 - repository-specific operational facts and sensitive boundaries, as demonstrated
-  by [OpenGUI](https://github.com/Kkkirito-123/OpenGUI)
+  by [OpenGUI](https://github.com/Core-Mate/OpenGUI)
 - a cross-agent root orientation layer with module-local depth, as demonstrated by
   [DeerFlow](https://github.com/bytedance/deer-flow)
 - Kimi Code-style durable, AI-readable project knowledge and reproducible
@@ -98,3 +98,18 @@ This template adopts three useful patterns without copying any project wholesale
 
 The result is a shared guide that can support a new MVP and continue scaling as
 the repository gains real modules, owners, commands, and risks.
+
+## Upstream License References
+
+These projects were reviewed as design references; this template does not vendor
+or copy their source code.
+
+- **OpenGUI:** [Business Source License 1.1](https://github.com/Core-Mate/OpenGUI/blob/main/LICENSE),
+  with no Additional Use Grant, a Change Date of 2030-04-29, and Apache License
+  2.0 as the Change License. Consult the official license before production or
+  commercial use.
+- **DeerFlow:** [MIT License](https://github.com/bytedance/deer-flow/blob/main/LICENSE).
+
+These upstream licenses govern their respective projects. They do not license
+this template or replace a separate root `LICENSE` decision for this repository.
+The summaries above are informational; the linked official license text controls.

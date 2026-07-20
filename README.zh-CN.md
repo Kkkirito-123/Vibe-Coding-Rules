@@ -75,10 +75,22 @@ AGENTS.zh-CN.md。产品事实确认后替换模板专属 README 内容。不要
 
 本模板吸收三类有效模式，但不完整复制任何项目：
 
-- [OpenGUI](https://github.com/Kkkirito-123/OpenGUI) 展示的项目专属运行事实和敏感边界
+- [OpenGUI](https://github.com/Core-Mate/OpenGUI) 展示的项目专属运行事实和敏感边界
 - [DeerFlow](https://github.com/bytedance/deer-flow) 展示的跨 Agent 根导航与模块局部深度
 - Kimi Code 风格的可持久化、AI 易读项目知识和可复现命令，但采用渐进方式，不提前创建大型
   项目文档树
 
 最终得到的共享规则既能支持新 MVP，也能随着仓库出现真实模块、所有者、命令和风险而持续
 扩展。
+
+## 上游许可证参考
+
+以下项目仅作为设计参考；本模板没有 Vendor 或复制它们的源码。
+
+- **OpenGUI：**采用 [Business Source License 1.1](https://github.com/Core-Mate/OpenGUI/blob/main/LICENSE)，
+  没有 Additional Use Grant，Change Date 为 2030-04-29，Change License 为 Apache License
+  2.0。用于生产或商业用途前应查阅官方协议。
+- **DeerFlow：**采用 [MIT License](https://github.com/bytedance/deer-flow/blob/main/LICENSE)。
+
+这些上游许可证分别约束对应项目，不会自动成为本模板的许可证，也不能替代本仓库单独决定并
+添加根 `LICENSE`。以上内容只是说明，具体权利与义务以链接中的官方协议原文为准。
