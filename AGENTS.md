@@ -1,120 +1,227 @@
 # Repository Guide for AI Coding Agents
 
-This file is the repository-wide source of truth for Codex, Claude Code, Kimi
-Code, and other coding agents. `CLAUDE.md` imports it for Claude Code.
+This file is the shared repository authority for coding clients configured to
+read it. Codex reads `AGENTS.md` natively; `CLAUDE.md` imports it for Claude
+Code. Other clients require an explicit, verified route. `AGENTS.zh-CN.md` is
+the human-facing Chinese translation.
 
-## 1. Bootstrap This Template
+## 1. Authority and Context
+
+- Read this guide before repository work, then read the closest nested
+  `AGENTS.md` that governs the files in scope. A local guide may add or refine
+  subtree rules; weakening a root safety, permission, or publication boundary
+  requires an explicit maintainer decision.
+- Treat source and executable tests as evidence of current behavior. Treat an
+  approved product specification or technical design as intended behavior and
+  report material drift between the two.
+- Keep guidance concrete and current. Record verified paths, commands,
+  architecture, constraints, and runtime facts; do not preserve assumptions as
+  repository truth.
+
+## 2. Bootstrap This Template
 
 This repository is a reusable GitHub template. For the first approved bootstrap
-of a repository created from it:
+of a repository created from it, use `$define-requirement` when the initial scope
+still needs approval, then use `$bootstrap-repository`.
 
-1. Inspect the root, manifests, source, tests, CI, scripts, documentation, and
-   Git status before describing the project.
-2. Rewrite this entire file as a concise, project-specific guide. Do not append a
-   project profile to the template rules or retain sections that do not help an
-   agent work in the real repository.
-3. Record only verified current facts. Omit headings with no useful content; do
-   not invent commands, architecture, owners, or future directories.
-4. Keep `CLAUDE.md` as the thin import of this authority. Synchronize only the
-   translations and tool adapters the project actually keeps.
-5. Replace template-specific README content with the real product overview and
-   quick start when those facts are confirmed.
-6. Before the first vertical slice is complete, inspect the landed code again and
+During bootstrap:
+
+1. Inspect the real repository before describing it.
+2. Preserve the working contract, Skill routing, architecture-sync rule, and
+   evidence boundaries in this guide unless the maintainer explicitly approves a
+   project-specific change to them.
+3. Remove template-only bootstrap text and replace the current-template section
+   with a concise project operating map. Do not append a project profile to an
+   unchanged template or retain irrelevant sections.
+4. Keep `CLAUDE.md` as a thin import, retain the repository Skills, and
+   synchronize only the translations or tool adapters the project actually uses.
+5. Before the first vertical slice is complete, inspect the landed code again and
    update the guide with the architecture, directories, commands, boundaries,
    and validation that now exist.
 
-A project guide may contain the following sections when they are useful:
+A project operating map may contain, only when useful:
 
 - repository positioning and users
-- high-level architecture and the main request, data, or execution flow
-- a directory map with clear module responsibilities
-- canonical development, test, build, and run commands
-- dependency, protocol, compatibility, security, or open-source boundaries
-- sensitive areas and runtime facts that are easy to miss
-- validation expectations and links to justified module guides
+- high-level architecture and the primary request, data, event, or agent flow
+- existing directories, entry points, and module responsibilities
+- canonical setup, run, build, test, and migration commands
+- configuration sources, precedence, and important defaults
+- data and storage ownership, schema boundaries, and migration responsibility
+- repository workflow, Agent or Skill routing, and critical quality gates
+- dependency, protocol, compatibility, security, generated-code, or license
+  and distribution boundaries
+- sensitive areas and runtime truths that are easy to miss
+- risk-based validation and justified module-guide links
 
-The list is a menu, not a required outline. Prefer a short accurate guide like a
-small project's operational map over a generic engineering handbook.
+Omit empty headings. Prefer a short accurate map over a generic handbook.
 
-## 2. Minimal Working Contract
+## 3. Core Working Contract
 
-- Read the root guide and any nearer `AGENTS.md` before acting in its subtree.
-- Treat source and executable tests as current behavior, and approved
-  specifications or designs as intended behavior. Report material drift.
-- Reply in Chinese unless the user requests another language. Use UTF-8 and keep
-  source identifiers, API names, and test names in the language the codebase uses.
-- Read the owning implementation, contracts, tests, and relevant documentation
-  before editing. Preserve unrelated user work.
+- Reply in Chinese unless the user requests another language. Use UTF-8; source
+  identifiers, API names, and test names follow the codebase's language.
+- Serve one explicit objective at a time. Read the owning implementation,
+  contracts, tests, relevant documentation, and Git state before editing.
+- Preserve unrelated user work. Do not overwrite, roll back, delete, publish, or
+  reformat unrelated changes without explicit authorization.
 - Before a feature, refactor, deletion, dependency or schema change, batch edit,
-  global configuration change, or other high-impact change, present the goal,
-  users, MVP, non-goals, file scope, acceptance criteria, and risks for approval.
-- Never expose credentials or private endpoints. Validate external-write and
-  irreversible-action scope before acting.
-- Run focused checks and the existing broader quality gate when appropriate.
-  Report what was and was not actually validated.
+  global configuration change, or other high-impact work, present the goal,
+  users or stakeholders, MVP, non-goals, expected file scope, acceptance
+  criteria, and risks, then wait for approval. One approval covers ordinary work
+  in that plan; ask again only when scope or material risk changes.
+- When ambiguity changes user-visible behavior, public contracts, cost, security,
+  or scope, expose the interpretations and request a decision. Otherwise use the
+  smallest reversible assumption and report it.
+- Prefer the smallest coherent change that solves the approved problem. Do not
+  add speculative features, abstractions, compatibility layers, dependencies, or
+  documentation for possible future use.
+- Never expose credentials, private endpoints, personal data, or confidential
+  content in source, command arguments, fixtures, logs, screenshots, manifests,
+  or reports.
+- **Permission boundary:** read-only inspection and local validation do not grant
+  authority for destructive operations or external writes. Verify the exact
+  target and authorization first.
+- **Error boundary:** distinguish implementation failures from environment,
+  validation-path, and tool failures. Do not hide errors or repeat a materially
+  identical failed attempt more than three times.
+- **Evidence boundary:** claim only checks that actually ran. Distinguish static,
+  mocked, build, integration, provider, device, and end-to-end evidence.
+- **Trace boundary:** retain useful command results, decisions, and external
+  identifiers in the task report or existing tracker; do not create permanent
+  status files for routine work.
 
-## 3. Keep Architecture Current
+## 4. Route Work Through Repository Skills
+
+Reusable workflows live under `.agents/skills/` and load only when their scope
+matches the task:
+
+```text
+unapproved or ambiguous change -> $define-requirement -> approval
+
+route by approved objective:
+  first template bootstrap -> $bootstrap-repository -> sync checkpoint
+  substantive delivery -> $deliver-change
+    -> $implement-change -> validation and final review -> $sync-project-guide
+  one localized low-risk slice -> $implement-change -> sync decision
+  guide or README only -> $sync-project-guide
+
+reviewed local result + separately authorized Commit / Push / PR -> $publish-change
+```
+
+- `$define-requirement` classifies a request and creates the approval contract.
+  It does not automatically create a PRD for every task.
+- `$bootstrap-repository` replaces template context with verified project facts
+  while retaining the personal engineering baseline.
+- `$deliver-change` orchestrates an approved substantive change end to end.
+- `$implement-change` performs a bounded coding slice with simple, surgical,
+  goal-driven implementation discipline.
+- `$sync-project-guide` decides separately whether current Agent guidance and
+  user-facing README content must change. A check-only request reports required
+  updates without editing; an approved workflow edits only its authorized files.
+- `$publish-change` performs only the exact Commit, Push, or PR actions explicitly
+  authorized by the user; it must not trigger implicitly.
+
+Simple queries, read-only reviews, diagnosis without implementation, and trivial
+mechanical fixes may follow the core contract directly. A localized low-risk
+behavioral fix with a clear target and success check may use
+`$implement-change` without a requirement-approval or end-to-end delivery
+workflow only when it does not cross a security, permission, public-contract,
+data-integrity, dependency, migration, destructive, or other high-impact
+boundary. A client without native Skill discovery must read
+`.agents/skills/<skill-name>/SKILL.md` when this guide routes to it. If a Skill
+is missing or unreadable, report that fact and follow the core contract; never
+claim the Skill ran. An initially unclear bug may be inspected read-only first;
+after inspection, use the low-risk direct route only if all its conditions are
+proven, otherwise use `$define-requirement`.
+
+## 5. Keep Architecture Current
 
 `AGENTS.md` describes how the repository works now; it is not a changelog,
-backlog, or copy of every implementation detail. Update the relevant root or
-module guide in the same change when code changes any of these facts:
+backlog, or implementation dump. Update every owning guide affected by the same
+change when code changes any durable fact below; update the root too when the
+fact is repository-wide:
 
 - top-level layout, module ownership, service topology, or primary entry points
 - the main request, data, event, or agent execution flow
 - dependency direction, public contracts, protocols, or compatibility rules
 - canonical setup, development, build, migration, or validation commands
+- configuration sources, precedence, or important defaults
+- data or storage ownership, schema boundaries, or migration responsibility
+- repository workflow, Agent or Skill routing, or critical quality gates
 - security boundaries, sensitive areas, generated-code ownership, or runtime
-  behavior that an agent must know to edit safely
+  behavior an agent must know to edit safely
+- license or distribution boundaries
 
-Do not churn the guide for an internal refactor or small bug fix that leaves
-those facts unchanged. Update `README.md` for user-facing setup or behavior.
-Create a deeper architecture document only when durable detail cannot fit the
-orientation guide; link to it instead of duplicating it.
+An internal refactor, formatting change, or small fix that leaves those facts
+unchanged should produce `GUIDE_NO_UPDATE` with a reason, not documentation
+churn. Make an independent README decision. Authorized changes end as
+`GUIDE_UPDATED` / `README_UPDATED`; a check-only or out-of-scope finding ends as
+`GUIDE_UPDATE_REQUIRED` / `README_UPDATE_REQUIRED`; unchanged surfaces end as
+`GUIDE_NO_UPDATE` / `README_NO_UPDATE`. One change may affect both surfaces. Add
+a deeper architecture document only when durable detail no longer fits the
+orientation guide, and link to it instead of duplicating it.
 
-## 4. Scale by Evidence
+## 6. Evidence-Based Delivery and Scaling
 
-- **Small repository:** keep one concise root `AGENTS.md`; do not create module
-  guides or a fixed documentation tree.
-- **Standard product:** add a populated product specification or technical design
-  only when an approved decision needs durable ownership.
-- **Large repository or monorepo:** keep the root as an orientation layer. Add a
-  local `AGENTS.md` only for a subtree with distinct commands, technology,
-  architecture, ownership, or risk.
-- Add scripts, a `Makefile`, a roadmap, or decision records only when they make
-  repeated work or long-lived coordination materially more reproducible.
+- Keep each change to one independently understandable, verifiable, and
+  recoverable objective. Separate broad refactors or formatting from behavior
+  changes when mixing them would obscure review.
+- Define observable success before editing. For a bug, reproduce the failure or
+  establish the best available baseline when practical.
+- Add or update tests in proportion to risk and existing project practice. Run
+  focused checks first, then the appropriate broader quality gate.
+- Review every changed line in context before completion. Check user behavior,
+  design, complexity, edge cases, tests, documentation, security, secrets,
+  compatibility, generated files, and scope drift.
+- Use structured cross-session state only for complex work that needs it. Prefer
+  an existing Issue, PR, specification, or tracker over parallel TODO files.
+- Add module guides, scripts, a `Makefile`, specifications, decision records, or
+  roadmaps only after repeated work or durable coordination proves the need.
+- A scoped branch and PR are recommended for substantive work, but are not a
+  universal requirement when the maintainer approves direct delivery. Platform
+  protections should enforce mandatory checks where required.
+- Final reports state what changed, files changed, checks and results,
+  discoveries, unverified areas, remaining risks, and reusable rules supported
+  by evidence.
 
-Backlogs belong in Issues or the selected tracker; current change evidence belongs
-in diffs, commits, and pull requests when used; executable behavior belongs in
-source and tests; runtime progress belongs in durable application state.
+## 7. This Template Repository
 
-## 5. Delivery Baseline
+### Positioning and Flow
 
-- Keep each change focused on one approved objective. One approval covers the
-  ordinary work listed in that plan unless scope or material risk changes.
-- Add tests in proportion to risk and existing project practice; do not impose
-  universal TDD or claim real-device, provider, database, or end-to-end validation
-  from mocks or static inspection.
-- A scoped branch and pull request are recommended for completed features,
-  refactors, and other substantive changes, but are not mandatory when the user
-  approves direct delivery. Equivalent diff review and validation still apply.
-- Inspect the final diff for secrets, generated files, unrelated edits,
-  compatibility breaks, accidental public APIs, and whitespace errors.
-- Report what changed, which files changed, validation, discoveries, remaining
-  risks, and any genuinely reusable lesson.
-
-## 6. This Template Repository
-
-This repository contains guidance and translations only. It has no runtime,
-framework, generated source tree, or mandatory architecture style.
+This repository is a cross-agent personal engineering standard packaged as a
+GitHub template. It contains no application runtime or prescribed application
+architecture.
 
 ```text
-AGENTS.md          Cross-agent English authority and bootstrap contract
-AGENTS.zh-CN.md    Human-facing Chinese translation
-CLAUDE.md          Thin Claude Code import of AGENTS.md
-README.md          English adoption guide
-README.zh-CN.md    Chinese adoption guide
-.gitignore         Minimal local-file protection
+template snapshot
+  -> requirement classification and approval
+  -> verified repository bootstrap
+  -> project-specific AGENTS.md operating map
+  -> bounded delivery -> validation -> architecture sync
+  -> optional explicitly authorized publication
 ```
 
-Validation for this template is Markdown review, path and link checks,
-`git diff --check`, and secret and scope inspection.
+### Repository Map
+
+```text
+AGENTS.md             English cross-agent authority and current template map
+AGENTS.zh-CN.md       Human-facing Chinese translation
+CLAUDE.md             Thin Claude Code import of AGENTS.md
+README.md             English adoption guide and design rationale
+README.zh-CN.md       Chinese adoption guide
+.agents/skills/       Requirement, bootstrap, delivery, implementation,
+                      guide-sync, and explicit-publication workflows
+scripts/              Standard-library validation and regression tests
+.gitignore            Minimal local-file protection
+```
+
+### Boundaries and Validation
+
+- The template does not impose a framework, fixed documentation tree, universal
+  TDD, mandatory PR workflow, or automatic PRD generation.
+- Public visibility is not a license. This repository currently has no root
+  `LICENSE`; reviewed upstream licenses do not grant rights to this template.
+- Run `python3 scripts/validate-rules.py --template` after changing this
+  template. The validator needs Python 3 and Git, but no third-party Python
+  package. When changing the validator, first run
+  `python3 scripts/test_validate_rules.py`. Also review external links when their
+  content matters; validation intentionally makes no network requests.
