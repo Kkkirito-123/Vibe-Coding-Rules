@@ -216,6 +216,7 @@ LICENSE               MIT terms for this repository's original work
 ATTRIBUTIONS.md        External-source, license, and inclusion-scope register
 .agents/skills/       Requirement, bootstrap, delivery, implementation,
                       guide-sync, and explicit-publication workflows
+.github/workflows/    Read-only GitHub Actions validation for PRs and main
 scripts/              Standard-library validation and regression tests
 .gitignore            Minimal local-file protection
 ```
@@ -234,3 +235,6 @@ scripts/              Standard-library validation and regression tests
   package. When changing the validator, first run
   `python3 scripts/test_validate_rules.py`. Also review external links when their
   content matters; validation intentionally makes no network requests.
+- `.github/workflows/validate.yml` runs the regression tests plus template and
+  portable validation for pull requests and pushes to `main`, using read-only
+  repository permissions. Run the same checks locally before publication.

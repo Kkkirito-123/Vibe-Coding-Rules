@@ -38,6 +38,7 @@ README.zh-CN.md       中文使用指南
 LICENSE               本仓库原创内容的 MIT 许可条款
 ATTRIBUTIONS.md        已审计的外部来源与许可证清单
 .agents/skills/       六个仓库级工作流 Skill
+.github/workflows/    对 PR 和 main 分支推送执行只读验证
 scripts/              规则包的标准库验证和回归测试
 .gitignore            最小本地文件保护
 ```
@@ -143,6 +144,7 @@ Agent 或 Skill 路由、关键质量门、生成代码归属、许可证或分�
 ```bash
 python3 scripts/test_validate_rules.py
 python3 scripts/validate-rules.py --template
+python3 scripts/validate-rules.py
 ```
 
 Windows PowerShell 把 `python3` 替换为 `py -3`。验证器需要 Python 3 和 Git，但不需要第三方
@@ -152,6 +154,10 @@ Python 包。模板模式检查模板采用文件、Skill Frontmatter 与 UI 元
 staged 与 unstaged Git 空白错误。一旦暂存了任意规则变化，其他可发布规则变化也必须全部暂存；
 验证器不会把 index 与工作区混合状态认证为一个完整快照。它不宣称能验证翻译语义完全一致，也
 不会发起网络请求；外部来源的当前内容重要时需要单独检查。
+
+GitHub Actions 会通过 `.github/workflows/validate.yml`，对每个 Pull Request 和推送到 `main`
+的修改执行相同的三项检查，并只授予仓库内容读取权限。引用的 GitHub 官方 Actions 固定到
+不可变提交，并记录在 `ATTRIBUTIONS.md`。
 
 初始化替换模板专属 README 后，派生项目使用便携核心检查：
 

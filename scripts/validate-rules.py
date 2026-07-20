@@ -27,6 +27,7 @@ TEMPLATE_ROOT_FILES = (
     "README.md",
     "README.zh-CN.md",
 )
+TEMPLATE_AUTOMATION_FILES = (".github/workflows/validate.yml",)
 REQUIRED_SKILLS = {
     "bootstrap-repository",
     "define-requirement",
@@ -77,6 +78,8 @@ TEMPLATE_ATTRIBUTION_SOURCES = (
         "https://github.com/multica-ai/andrej-karpathy-skills/tree/"
         "2c606141936f1eeef17fa3043a72095b4765b9c2"
     ),
+    "https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "https://github.com/actions/setup-python/tree/5fda3b95a4ea91299a34e894583c3862153e4b97",
 )
 SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*]\(([^)]+)\)")
@@ -115,6 +118,7 @@ RULE_PATHSPECS = (
     "LICENSE",
     "ATTRIBUTIONS.md",
     ".gitignore",
+    ".github/workflows/validate.yml",
     ".agents/skills",
     "scripts",
 )
@@ -332,7 +336,8 @@ def parse_openai_metadata(path: Path, text: str) -> dict[str, dict[str, object]]
 
 def validate_root_files(template_mode: bool) -> list[Path]:
     previous_error_count = len(errors)
-    required = PORTABLE_ROOT_FILES + (TEMPLATE_ROOT_FILES if template_mode else ())
+    template_files = TEMPLATE_ROOT_FILES + TEMPLATE_AUTOMATION_FILES
+    required = PORTABLE_ROOT_FILES + (template_files if template_mode else ())
     files: list[Path] = []
     for name in required:
         path = ROOT / name
@@ -344,7 +349,7 @@ def validate_root_files(template_mode: bool) -> list[Path]:
             files.append(path)
 
     if not template_mode:
-        for name in TEMPLATE_ROOT_FILES:
+        for name in template_files:
             path = ROOT / name
             if uses_symlink_component(path):
                 fail(f"{relative(path)}: root rules file must not be a symlink")
@@ -366,7 +371,7 @@ def validate_root_files(template_mode: bool) -> list[Path]:
     else:
         files.append(regression_tests)
     pass_if_clean(
-        "template root files" if template_mode else "portable root files",
+        "template adoption files" if template_mode else "portable root files",
         previous_error_count,
     )
     return sorted(set(files))

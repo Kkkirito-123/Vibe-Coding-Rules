@@ -41,6 +41,7 @@ README.zh-CN.md       Chinese adoption guide
 LICENSE               MIT terms for this repository's original work
 ATTRIBUTIONS.md        Audited external-source and license register
 .agents/skills/       Six repository-scoped workflow Skills
+.github/workflows/    Read-only validation for PRs and main-branch pushes
 scripts/              Standard-library validation and regression tests
 .gitignore            Minimal local-file protection
 ```
@@ -171,6 +172,7 @@ source and tests.
 ```bash
 python3 scripts/test_validate_rules.py
 python3 scripts/validate-rules.py --template
+python3 scripts/validate-rules.py
 ```
 
 On Windows PowerShell, replace `python3` with `py -3`. The validator requires
@@ -184,6 +186,11 @@ staged, every other publishable rule change must be staged too; the validator
 will not certify a mixed index/working-tree snapshot. It does not claim semantic
 translation equivalence and makes no network requests; review external sources
 separately when their current content matters.
+
+GitHub Actions runs the same three checks from
+`.github/workflows/validate.yml` for every pull request and push to `main` with
+read-only repository permissions. The referenced official GitHub Actions are
+pinned to immutable commits and recorded in `ATTRIBUTIONS.md`.
 
 After bootstrap replaces template-only README content, derived projects use the
 portable core check:

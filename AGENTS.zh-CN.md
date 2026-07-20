@@ -168,6 +168,7 @@ README.zh-CN.md       中文使用指南
 LICENSE               本仓库原创内容的 MIT 许可条款
 ATTRIBUTIONS.md        外部来源、许可证及纳入范围清单
 .agents/skills/       需求、初始化、交付、实现、指南同步和显式发布工作流
+.github/workflows/    对 PR 和 main 执行只读 GitHub Actions 验证
 scripts/              规则包的标准库验证和回归测试
 .gitignore            最小本地文件保护
 ```
@@ -182,3 +183,5 @@ scripts/              规则包的标准库验证和回归测试
   Git，但不需要第三方 Python 包。修改验证器时先运行
   `python3 scripts/test_validate_rules.py`。外部链接内容重要时还应人工检查；验证过程有意不发起
   网络请求。
+- `.github/workflows/validate.yml` 会对 Pull Request 和推送到 `main` 的修改运行回归测试、模板
+  验证和便携核心验证，并只授予仓库内容读取权限。发布前仍应在本地运行相同检查。

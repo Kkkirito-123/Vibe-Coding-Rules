@@ -55,6 +55,28 @@ respective owners.
 - Status: specification-compatible independent implementation; no upstream
   source file is included.
 
+## Automation dependencies / 自动化依赖
+
+### actions/checkout
+
+- Source: [actions/checkout at `3d3c42e5aac5`](https://github.com/actions/checkout/tree/3d3c42e5aac5ba805825da76410c181273ba90b1),
+  released as `v7.0.1` when adopted.
+- Use: check out this repository in GitHub Actions validation jobs.
+- License: [MIT](https://github.com/actions/checkout/blob/3d3c42e5aac5ba805825da76410c181273ba90b1/LICENSE),
+  copyright GitHub, Inc. and contributors.
+- Status: remotely executed Action pinned to an immutable commit; no upstream
+  source file is included in this repository.
+
+### actions/setup-python
+
+- Source: [actions/setup-python at `5fda3b95a4ea`](https://github.com/actions/setup-python/tree/5fda3b95a4ea91299a34e894583c3862153e4b97),
+  released as `v7.0.0` when adopted.
+- Use: provide the pinned Python runtime for GitHub Actions validation jobs.
+- License: [MIT](https://github.com/actions/setup-python/blob/5fda3b95a4ea91299a34e894583c3862153e4b97/LICENSE),
+  copyright GitHub, Inc. and contributors.
+- Status: remotely executed Action pinned to an immutable commit; no upstream
+  source file is included in this repository.
+
 ## Engineering-practice references / 工程实践参考
 
 ### Google Engineering Practices
