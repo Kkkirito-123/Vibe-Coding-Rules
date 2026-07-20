@@ -2,30 +2,57 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A minimal, adaptive GitHub template for disciplined AI-assisted development.
-It starts small, records verified repository facts, and adds specifications,
-module guides, scripts, or roadmaps only when the project actually needs them.
+A personal, cross-agent engineering standard for disciplined AI-assisted
+development. Use it as a GitHub template so every new project begins with the
+same boundaries, requirement checkpoints, delivery workflow, evidence rules, and
+an `AGENTS.md` that is rewritten with the project's real current architecture.
 
-## Files
+The standard is intentionally adaptive: small work stays small; complex work
+earns durable specifications, deeper guides, scripts, or platform gates only
+when evidence justifies them.
+
+## Operating Model
 
 ```text
-AGENTS.md          Cross-agent English authority
-AGENTS.zh-CN.md    Human-facing Chinese translation
-CLAUDE.md          Claude Code import of AGENTS.md
-README.md          English introduction
-README.zh-CN.md    Chinese introduction
-.gitignore         Minimal local-file protection
+new repository
+  -> classify the initial requirement -> approve the scope
+  -> inspect real code and bootstrap the project guide
+  -> keep current architecture in AGENTS.md
+
+substantive change
+  -> define requirement -> approve once
+  -> deliver bounded slices -> validate -> review the full Diff
+  -> separate GUIDE and README update decisions
+  -> publish only after explicit authorization
 ```
 
-The template contains no runtime, framework, generated source tree, mandatory
-documentation hierarchy, or fixed architecture style.
+`AGENTS.md` is the persistent authority and current operating map. Reusable
+procedures live in `.agents/skills/` and load only when needed. Deterministic
+package checks live in `scripts/`.
+
+## Repository Map
+
+```text
+AGENTS.md             English cross-agent authority and current template map
+AGENTS.zh-CN.md       Human-facing Chinese translation
+CLAUDE.md             Thin Claude Code import of AGENTS.md
+README.md             English adoption guide and design rationale
+README.zh-CN.md       Chinese adoption guide
+.agents/skills/       Six repository-scoped workflow Skills
+scripts/              Standard-library validation and regression tests
+.gitignore            Minimal local-file protection
+```
+
+The template contains no application runtime, framework, generated source tree,
+fixed documentation hierarchy, mandatory PR workflow, or prescribed application
+architecture.
 
 ## Create a Repository
 
 ```bash
 gh repo create my-project \
   --private \
-  --template Kkkirito-123/vibe-coding-rules \
+  --template Kkkirito-123/Vibe-Coding-Rules \
   --clone
 ```
 
@@ -37,107 +64,181 @@ automatically modify repositories that were already created from it.
 Give the coding agent this instruction before substantive work:
 
 ```text
-Read AGENTS.md and inspect the repository. Present the product delta, users, MVP,
-non-goals, planned files, acceptance criteria, and risks for my approval. After
-approval, rewrite the complete AGENTS.md as a concise project-specific guide using
-only verified current facts; do not append a profile to the template rules or
-retain irrelevant sections. Include the real high-level architecture, main flow,
-directory responsibilities, commands, boundaries, and validation only when they
-exist. Keep CLAUDE.md as the thin @AGENTS.md import and synchronize only the
-translations the project keeps. Replace template README content when product
-facts are confirmed. Do not invent commands or create empty directories or
-documents. Before declaring the first vertical slice complete, inspect the landed
-code again and update the guide with what actually exists.
+Read AGENTS.md. Classify and define my initial requirement, then present the
+goal, users or stakeholders, MVP, non-goals, expected file scope, acceptance
+criteria, assumptions, validation approach, and risks for approval. After I
+approve, inspect the real repository and run the bootstrap-repository workflow.
+Preserve the core engineering contract and repository Skills, remove
+template-only text, and replace the template map with verified current product
+positioning, architecture and main flow, directory responsibilities, canonical
+commands, boundaries, sensitive runtime facts, and validation. Omit empty or
+unverified sections. Recheck and synchronize the guide before the first vertical
+slice is declared complete.
 ```
 
-The resulting guide should be an operational map, not a generic handbook. Choose
-only the sections that help an agent work safely in the repository:
+Codex can invoke `$define-requirement` and `$bootstrap-repository` natively. A
+client without repository Skill discovery should read the corresponding
+`.agents/skills/<name>/SKILL.md` files when `AGENTS.md` routes to them.
 
-```text
-Repository Positioning
-High-Level Architecture / Main Flow
-Repository Map
-Canonical Commands
-Architecture / Compatibility / Security Boundaries
-Sensitive Areas and Runtime Truths
-Validation
-Module Guide Links
-```
+## Requirement and PRD Policy
 
-Omit any section that has no useful verified content.
+PRDs are not generated automatically for every request.
+
+| Level | Typical work | Required artifact |
+| --- | --- | --- |
+| L0 — no requirement approval | Query, read-only review, diagnosis without a fix, trivial mechanical repair, or a localized low-risk behavior fix with a clear target that crosses no high-impact boundary | No PRD; use the core contract directly or `$implement-change` for the behavior fix |
+| L1 — change contract | Normal feature, refactor, multi-file fix, routine patch/minor dependency update, behavior-neutral lockfile maintenance, or other substantive change | Concise in-conversation contract and one approval; dependency work still receives risk-based validation |
+| L2 — durable specification | Cross-service or multi-session work; API or schema change; production dependency add/remove; major/core-runtime upgrade; dependency change affecting security, license, cost, compatibility, or migration; permission, destructive, or high-cost change | Reuse an existing Issue/spec/design, or create one only after its path and scope are approved |
+
+Every L1 or L2 contract covers the goal, users or stakeholders, MVP, non-goals,
+expected scope, observable acceptance criteria, risks, assumptions, and
+validation approach. Approval is requested again only if scope or material risk
+changes.
+
+## Repository Skills
+
+| Skill | Use it when |
+| --- | --- |
+| `$define-requirement` | Classifying an unapproved or ambiguous substantive request and deciding whether a durable specification is justified |
+| `$bootstrap-repository` | First approved inspection and replacement of template context with verified project facts |
+| `$deliver-change` | Orchestrating an approved substantive change through implementation, validation, final review, and guide synchronization |
+| `$implement-change` | Implementing one already bounded coding slice with minimal, surgical changes |
+| `$sync-project-guide` | Inspecting all in-scope Git changes and deciding separately whether Agent guidance and user-facing README content need synchronization; check-only use never edits |
+| `$publish-change` | Preflighting and performing explicitly authorized Commit, Push, or PR actions; it stops if the change is not ready |
+
+`$publish-change` disables implicit invocation. Completing an implementation
+never grants authority for an external write.
+
+## Personal Engineering Principles
+
+- Start with verified context: read the owning implementation, contracts, tests,
+  documentation, rules, and Git state before editing.
+- Establish boundaries before code: one objective, explicit non-goals, observable
+  success, expected scope, and known risks.
+- Prefer a small coherent vertical slice over a large speculative solution.
+- Keep changes surgical: no drive-by refactors, broad formatting, unused
+  abstractions, future-proofing, or new dependencies without a current need.
+- Match validation to risk. Run focused checks first, then the appropriate
+  broader gate; never upgrade mock or static evidence into an end-to-end claim.
+- Review the complete Diff in context, not only whether tests are green.
+- Treat permissions, failures, evidence, and traceability as explicit
+  boundaries. Stop bounded retries and report uncertainty honestly.
+- Keep current architecture and durable operational facts synchronized with the
+  same code change; do not turn guidance into a changelog or TODO list.
+- Preserve user work and require explicit authorization for destructive or
+  external actions.
+- Improve the standard from repeated observed friction, not hypothetical
+  completeness.
 
 ## Keep Architecture Current
 
-Update the relevant root or module `AGENTS.md` in the same change when code changes
-the repository layout or ownership, service topology, primary flow or entry point,
-dependency direction, public protocol, compatibility or security boundary,
-canonical command, or validation requirement.
+Update every affected owning `AGENTS.md` in the same change when code alters
+layout or ownership, service topology, primary flow or entry points, dependency
+direction, public protocols, compatibility or security boundaries, canonical
+commands, configuration sources or precedence, important defaults, data or
+storage ownership, schema or migration responsibility, repository workflow,
+Agent or Skill routing, critical quality gates, generated-code ownership,
+license or distribution boundaries, or runtime facts an agent must know before
+editing. Update the root too for repository-wide facts.
 
-Do not update it for an internal refactor or small bug fix that leaves those facts
-unchanged. Update `README.md` for user-facing setup or behavior. Add a deeper
-architecture document only when durable detail no longer fits the orientation
-guide, and link to it instead of duplicating it.
-
-## Adaptive Workflow
-
-```text
-idea -> product delta -> approval -> bootstrap or design when needed
-     -> working vertical slice -> validation -> pull request -> merge -> feedback
-```
-
-- A small documented-behavior fix does not require a new PRD.
-- A user-visible feature starts with a concise product delta and updates active
-  specifications or technical design only when durable ownership is needed.
-- Public API, schema, security, permission, expensive-provider, and core-stack
-  changes require explicit technical approval and a migration or rollback path.
-- After bootstrap, a scoped branch and pull request are recommended for completed
-  features and other substantive changes. They are not mandatory when the project
-  or user approves direct delivery; the same diff review and validation still
-  apply.
+For an internal refactor or small fix that leaves those facts unchanged,
+`$sync-project-guide` returns `GUIDE_NO_UPDATE` with a reason and makes an
+independent README decision. Authorized edits end as `GUIDE_UPDATED` /
+`README_UPDATED`; check-only or out-of-scope findings end as
+`GUIDE_UPDATE_REQUIRED` / `README_UPDATE_REQUIRED`; unchanged surfaces end as
+`GUIDE_NO_UPDATE` / `README_NO_UPDATE`. One change may affect both surfaces. Add
+a deeper architecture document only when durable detail no longer fits the
+orientation guide.
 
 ## Grow by Evidence
 
 | Project state | Add only what is justified |
 | --- | --- |
-| Small repository | One concise root rule authority; no module guide; retain only supported thin tool adapters, translations, README, source, and tests |
+| Small repository | One concise root authority, supported thin adapters, source, and tests |
 | Standard product | Populated product or technical design documents for approved durable decisions |
-| Large repository or monorepo | Module-level `AGENTS.md` for independently owned subtrees with distinct commands, technology, architecture, or risk |
-| Repeated complex operations | A canonical `Makefile`, package script, or `scripts/` entry point |
-| Long-lived multi-PR program | One roadmap whose status is not duplicated elsewhere |
+| Large repository or monorepo | Module-level `AGENTS.md` only for subtrees with distinct commands, technology, ownership, architecture, or risk |
+| Repeated complex operation | One canonical script, package command, or `Makefile` target |
+| Long-lived multi-PR program | One durable tracker whose status is not duplicated elsewhere |
 
-Do not automatically create a fixed `docs/` tree, status/TODO files, ADR folders,
-or scripts. Backlogs belong in Issues or the selected tracker; current change
-evidence belongs in diffs and commits, with pull requests used when helpful;
-executable behavior belongs in code and tests; runtime progress belongs in
-durable application state.
+Backlogs belong in Issues or the chosen tracker; current-change evidence belongs
+in Diffs, checks, commits, and PRs when used; executable behavior belongs in
+source and tests.
 
-## Design Influences
+## Validate This Standard
 
-This template adopts three useful patterns without copying any project wholesale:
+```bash
+python3 scripts/test_validate_rules.py
+python3 scripts/validate-rules.py --template
+```
 
-- concise repository-specific architecture, operational facts, and sensitive
-  boundaries, as demonstrated by [OpenGUI](https://github.com/Core-Mate/OpenGUI)
-- a cross-agent root orientation layer, thin `CLAUDE.md` import, and module-local
-  depth for genuinely large repositories, as demonstrated by
-  [DeerFlow](https://github.com/bytedance/deer-flow)
-- Kimi Code-style durable, AI-readable project knowledge and reproducible
-  commands, applied progressively instead of pre-creating a large-project
-  document tree
+On Windows PowerShell, replace `python3` with `py -3`. The validator requires
+Python 3 and Git but no third-party Python package. Template mode checks template
+adoption files, Skill frontmatter and exact UI metadata structure, Skill routes
+and retained bilingual reference parity, publishable root and module guides,
+repository-contained local Markdown links, the thin `CLAUDE.md` import, common
+credential patterns across rules-package content, staged/worktree consistency
+for rule files, and staged plus unstaged Git whitespace. Once any rule change is
+staged, every other publishable rule change must be staged too; the validator
+will not certify a mixed index/working-tree snapshot. It does not claim semantic
+translation equivalence and makes no network requests; review external sources
+separately when their current content matters.
 
-The result is a shared guide that can support a new MVP and continue scaling as
-the repository gains real modules, owners, commands, and risks.
+After bootstrap replaces template-only README content, derived projects use the
+portable core check:
 
-## Upstream License References
+```bash
+python3 scripts/validate-rules.py
+```
 
-These projects were reviewed as design references; this template does not vendor
-or copy their source code.
+## Cross-Agent Portability
 
-- **OpenGUI:** [Business Source License 1.1](https://github.com/Core-Mate/OpenGUI/blob/main/LICENSE),
-  with no Additional Use Grant, a Change Date of 2030-04-29, and Apache License
-  2.0 as the Change License. Consult the official license before production or
-  commercial use.
-- **DeerFlow:** [MIT License](https://github.com/bytedance/deer-flow/blob/main/LICENSE).
+- Codex discovers repository Skills in `.agents/skills/`.
+- Claude Code reads `CLAUDE.md`, which imports the same `AGENTS.md`. Its native
+  Skill path differs, so this template uses the explicit file routing in
+  `AGENTS.md` instead of maintaining a second copy of every Skill.
+- Other clients can follow the same file protocol by reading `AGENTS.md` and the
+  routed `SKILL.md`. Native discovery is not assumed unless it has been verified.
 
-These upstream licenses govern their respective projects. They do not license
-this template or replace a separate root `LICENSE` decision for this repository.
-The summaries above are informational; the linked official license text controls.
+This keeps one authoritative workflow body and avoids cross-client drift.
+
+## Design Evidence
+
+This is an independently written personal standard. It adopts general methods,
+not upstream project text or code:
+
+- [OpenAI Codex guidance for `AGENTS.md`](https://developers.openai.com/codex/guides/agents-md),
+  [Codex Skills](https://developers.openai.com/codex/skills), [Claude Code
+  project memory](https://code.claude.com/docs/en/memory), and the open [Agent
+  Skills specification](https://agentskills.io/specification) informed the
+  authority, adapter, and progressive-disclosure model.
+- [Google Engineering Practices](https://google.github.io/eng-practices/review/developer/small-cls.html)
+  and Microsoft's public [Engineering Fundamentals
+  Playbook](https://microsoft.github.io/code-with-engineering-playbook/code-reviews/pull-requests/)
+  informed focused changes, reviewability, and risk-based evidence. These are
+  public guides, not claims about every internal team policy.
+- [OpenGUI](https://github.com/Core-Mate/OpenGUI) informed the concise,
+  repository-specific architecture and runtime-fact map;
+  [DeerFlow](https://github.com/bytedance/deer-flow) informed root/module
+  layering and deterministic boundary checks.
+- Tencent Technology Engineering's [end-to-end Skill
+  workflow](https://mp.weixin.qq.com/s/mGGIbFyF4U1PrBJVdfgcvg) informed staged
+  narrowing, checkpoints, failure classification, evidence chains, and
+  selective cross-session state.
+- Community projects
+  [obra/superpowers](https://github.com/obra/superpowers),
+  [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), and
+  [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)
+  were reviewed for workflow and coding-discipline patterns. The last project is
+  a community interpretation, not an official Andrej Karpathy repository.
+
+## License Status
+
+This repository currently has no root `LICENSE`. Public visibility alone does
+not grant permission to copy, modify, or redistribute it. The maintainer must
+choose a license before presenting the template as open source.
+
+Reviewed upstream projects keep their own terms. In particular,
+[OpenGUI uses Business Source License 1.1](https://github.com/Core-Mate/OpenGUI/blob/main/LICENSE)
+with a 2030-04-29 Change Date, while
+[DeerFlow uses MIT](https://github.com/bytedance/deer-flow/blob/main/LICENSE).
+Those licenses do not license this template.
