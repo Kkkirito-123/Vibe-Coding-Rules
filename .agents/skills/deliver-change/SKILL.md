@@ -13,10 +13,14 @@ This Skill owns checkpoints and integration evidence; the coding stage follows
 
 1. Read the root and applicable nested `AGENTS.md`, the approved change contract
    or specification, Git status, owning implementation, contracts, tests, and
-   relevant documentation. Preserve unrelated work.
+   relevant documentation. Preserve unrelated work. After context reduction,
+   session resume, or uncertain continuity, reread the current contract, latest
+   checkpoint, and Git state before continuing.
 2. Check the contract contains the goal, users or stakeholders, MVP, non-goals,
-   expected scope, acceptance criteria, and risks. If approval is missing or a
-   material decision is unresolved, stop and use `$define-requirement` or read
+   expected scope, acceptance criteria, risks, `CONTRACT_REF`, and
+   `CONTRACT_REVISION`, and that approval applies to that revision. If approval
+   is missing, the checkpoint refers to another revision, or a material decision
+   is unresolved, stop and use `$define-requirement` or read
    `.agents/skills/define-requirement/SKILL.md`.
 3. Before slicing an L2 change, confirm that public-interface and data effects,
    permission and security boundaries, compatibility, migration and rollout,
@@ -30,8 +34,11 @@ This Skill owns checkpoints and integration evidence; the coding stage follows
    progresses.
 5. For each slice, use `$implement-change` or read
    `.agents/skills/implement-change/SKILL.md`. At the checkpoint, compare the
-   slice with the approved contract for drift; do not re-ask about unchanged
-   scope. Integrate the result and preserve its evidence before the next slice.
+   slice, current user request, and Git Diff with the approved contract revision
+   for drift; do not re-ask about unchanged scope. A material requirement delta
+   blocks the slice and routes to `$define-requirement` for a revised complete
+   contract. Integrate an in-scope result and preserve its evidence before the
+   next slice.
    Mark slice evidence as still valid, invalidated by integration, or superseded
    by a broader check; never reuse invalidated evidence.
 6. Validate the integrated change in proportion to risk. Reuse valid slice
@@ -55,10 +62,23 @@ This Skill owns checkpoints and integration evidence; the coding stage follows
    behavior, design, unnecessary complexity, edge cases, tests, documentation,
    security, credentials, permissions, compatibility, generated artifacts,
    unrelated edits, and accidental public APIs.
-9. Use `$sync-project-guide` or read
-   `.agents/skills/sync-project-guide/SKILL.md`. Require explicit guide and
-   README update decisions based on durable and user-facing facts.
-10. Report `DELIVERED`, `PARTIAL`, or `BLOCKED` truthfully using the root handoff
+9. Apply the independent review gate when the change is L2, affects security,
+   permissions, or data integrity, changes a public API or schema, crosses
+   modules, or the user explicitly requests review. Do not use this gate for L0
+   work or an explicitly low-risk slice.
+   - Give the reviewer only the Diff or artifact under review, the approved
+     contract, acceptance criteria, and current validation evidence.
+   - Do not provide private reasoning or a conclusion that asks the reviewer to
+     confirm it.
+   - Classify findings as `Critical`, `Major`, or `Minor`. Fix every `Critical`
+     or `Major` finding, or stop for an explicit contract or risk decision; after
+     a fix, rerun the checks affected by that finding.
+   - If independent review is unavailable, perform a clean-context self-review
+     and mark the independent evidence as `UNVERIFIED`.
+10. Use `$sync-project-guide` or read
+    `.agents/skills/sync-project-guide/SKILL.md`. Require explicit guide and
+    README update decisions based on durable and user-facing facts.
+11. Report `DELIVERED`, `PARTIAL`, or `BLOCKED` truthfully using the root handoff
    envelope. Include the final criterion-to-component-to-evidence trace, files,
    validation results, guide decision, discoveries, unverified areas, remaining
    risk, and exact next route. Do not publish unless the user separately
@@ -67,9 +87,11 @@ This Skill owns checkpoints and integration evidence; the coding stage follows
 ## Task State
 
 Use structured task state only for complex or multi-session work. Prefer an
-existing Issue, PR, specification, or tracker. Each item should contain only an
-identifier, goal, source, scope, dependencies, status, and acceptance evidence;
-do not duplicate the same status in several Markdown files.
+existing Issue, PR, specification, or tracker. Keep the goal and non-goals only
+in the approved contract. A checkpoint should contain only an identifier,
+`CONTRACT_REF`, `CONTRACT_REVISION`, current slice, allowed scope, dependencies,
+status, acceptance evidence, blocker, and one next action; do not duplicate the
+same state in several Markdown files.
 
 ## Boundaries
 
@@ -87,5 +109,6 @@ do not duplicate the same status in several Markdown files.
 Report the root handoff envelope with `DELIVERED`, `PARTIAL`, or `BLOCKED` as
 `STATUS`, plus the final requirement-to-component-to-evidence trace, files
 changed, fresh checks, final review findings, guide and README sync decisions,
-assumptions, unverified areas, remaining risks, and any reusable rule justified
-by repeated evidence.
+assumptions, unverified areas, remaining risks, independent-review gate and
+findings, `CONTRACT_REF`, `CONTRACT_REVISION`, and any reusable rule justified by
+repeated evidence.

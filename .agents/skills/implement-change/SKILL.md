@@ -13,12 +13,37 @@ unrelated behavior and user work.
 Require a single goal, observable success condition, allowed scope, and known
 compatibility or safety boundaries. If any missing decision would materially
 change behavior or scope, stop and return to `$define-requirement`; do not guess.
+For approved L1 or L2 work, require the current `CONTRACT_REF`,
+`CONTRACT_REVISION`, and approval for that revision.
+
+## Optional Root-Cause Debugging Mode
+
+Use this mode for a bug, failing test, failing build, or unexpected behavior.
+Keep the investigation bounded by the approved objective and do not guess when
+the failure cannot be reproduced or localized.
+
+```text
+capture the complete error, reproduction steps, recent changes, and environment
+  -> trace the call or data flow to the real source
+  -> state falsifiable root-cause hypotheses
+  -> run the smallest diagnostic that distinguishes them
+  -> fix the source rather than the symptom
+  -> add a regression check and rerun the original reproduction
+```
+
+Record the leading hypothesis and the diagnostic evidence in Completion
+Evidence. If the issue remains unlocalized after bounded investigation, report
+`PARTIAL` or `BLOCKED` with the missing evidence instead of applying a
+speculative fix.
 
 ## Workflow
 
 1. Read the root and closest `AGENTS.md`, Git status, the owning implementation,
-   contracts, tests, and relevant documentation. Identify unrelated local work
-   that must remain untouched.
+   tests, and relevant documentation. For L1 or L2, also read the current
+   approved contract. Identify unrelated local work that must remain untouched.
+   For L1 or L2 after context reduction, session resume, or uncertain
+   continuity, recheck the contract reference and revision against the latest
+   checkpoint before editing.
 2. Establish the behavioral baseline before editing:
    - reproduce the bug or run the closest existing test when practical
    - for new behavior, state the observable before-and-after condition
@@ -29,14 +54,20 @@ change behavior or scope, stop and return to `$define-requirement`; do not guess
    name alone.
 4. State assumptions that affect the implementation. If two reasonable
    interpretations remain and lead to materially different behavior, stop for a
-   decision. Otherwise take the smallest reversible path.
-5. Stop before widening the change when implementation would require a new
+   decision. Otherwise take the smallest reversible path. Treat a user request
+   that changes behavior, scope, acceptance, cost, security, or material risk as
+   a contract delta: do not implement it under the current approval; report
+   `BLOCKED` and route to `$define-requirement`. A clarification that leaves the
+   contract unchanged may continue.
+5. Before creating a file, map it to the approved component scope and a current
+   acceptance criterion or bounded slice. Stop before widening the change when
+   implementation would require a new
    dependency, public API or schema change, work outside the allowed scope, a
    weakened test, generated-code edits without an identified source of truth, or
-   a new security or data-integrity decision. Report `BLOCKED`: route to
-   `$define-requirement` when approval or a material decision is missing, or to
-   `$deliver-change` when an approved objective now needs coordinated slices and
-   integrated validation.
+   a security or data-integrity risk that is not covered by the contract. Report
+   `BLOCKED`: route to `$define-requirement` when approval or a material decision
+   is missing, or to `$deliver-change` when an approved objective now needs
+   coordinated slices and integrated validation.
 6. Implement the bounded slice using existing patterns:
    - write straightforward code before introducing an abstraction
    - preserve public behavior and compatibility unless the contract changes it
@@ -77,6 +108,9 @@ change behavior or scope, stop and return to `$define-requirement`; do not guess
 At handoff or completion, report the root handoff envelope with `IMPLEMENTED`,
 `PARTIAL`, or `BLOCKED` as `STATUS`. Include the baseline, files changed, focused
 checks and fresh results, assumptions, deviations from the expected scope,
-unverified behavior, remaining risk, and—when invoked directly—the guide and
-README sync decisions. A `BLOCKED` result must identify `$define-requirement` or
-`$deliver-change` as `NEXT_ROUTE` and state the exact unmet boundary.
+unverified behavior, remaining risk, and—when debugging—the leading root-cause
+hypothesis plus diagnostic evidence. Include, when invoked directly, the guide
+and README sync decisions. For approved L1 or L2 work, include `CONTRACT_REF`
+and `CONTRACT_REVISION`. A `BLOCKED` result must identify
+`$define-requirement` or `$deliver-change` as `NEXT_ROUTE` and state the exact
+unmet boundary.
