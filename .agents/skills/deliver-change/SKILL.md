@@ -1,6 +1,6 @@
 ---
 name: "deliver-change"
-description: "Orchestrate an approved substantive repository change from context inspection through bounded implementation, risk-based validation, final Diff review, and repository-guide and README synchronization. Use for complete approved features, refactors, multi-file fixes, dependency or schema changes, batch edits, and other end-to-end implementation work. Do not use for raw requirements, first template bootstrap, one localized implementation slice, read-only diagnosis or review, post-hoc guide sync, or publishing."
+description: "Use to deliver an approved substantive feature, refactor, multi-file fix, dependency or schema change, or batch edit through implementation, integrated validation, final review, and guide synchronization. Do not use for raw requirements, first bootstrap, one localized slice, read-only work, post-hoc guide synchronization, or publishing."
 ---
 
 # Deliver Change
@@ -25,11 +25,15 @@ This Skill owns checkpoints and integration evidence; the coding stage follows
 4. Build a trace from each acceptance criterion to the likely component,
    behavioral change, and validation evidence. Split large work into the fewest
    independently verifiable vertical slices; do not split one shared interface
-   across uncoordinated workers.
+   across uncoordinated workers. Keep the trace concise and replace planned
+   components or checks with the actual implementation and evidence as work
+   progresses.
 5. For each slice, use `$implement-change` or read
    `.agents/skills/implement-change/SKILL.md`. At the checkpoint, compare the
    slice with the approved contract for drift; do not re-ask about unchanged
    scope. Integrate the result and preserve its evidence before the next slice.
+   Mark slice evidence as still valid, invalidated by integration, or superseded
+   by a broader check; never reuse invalidated evidence.
 6. Validate the integrated change in proportion to risk. Reuse valid slice
    evidence and rerun only checks invalidated by integration or required by the
    broader repository gate:
@@ -54,10 +58,11 @@ This Skill owns checkpoints and integration evidence; the coding stage follows
 9. Use `$sync-project-guide` or read
    `.agents/skills/sync-project-guide/SKILL.md`. Require explicit guide and
    README update decisions based on durable and user-facing facts.
-10. Report `DELIVERED`, `PARTIAL`, or `BLOCKED` truthfully with the objective,
-   files, acceptance evidence, validation results, guide decision, discoveries,
-   unverified areas, and remaining risk. Do not publish unless the user
-   separately authorizes the exact external Git actions.
+10. Report `DELIVERED`, `PARTIAL`, or `BLOCKED` truthfully using the root handoff
+   envelope. Include the final criterion-to-component-to-evidence trace, files,
+   validation results, guide decision, discoveries, unverified areas, remaining
+   risk, and exact next route. Do not publish unless the user separately
+   authorizes the exact external Git actions.
 
 ## Task State
 
@@ -79,7 +84,8 @@ do not duplicate the same status in several Markdown files.
 
 ## Completion Evidence
 
-Report the delivery status, requirement-to-evidence trace, files changed, checks
-and fresh results, final review findings, guide and README sync decisions,
+Report the root handoff envelope with `DELIVERED`, `PARTIAL`, or `BLOCKED` as
+`STATUS`, plus the final requirement-to-component-to-evidence trace, files
+changed, fresh checks, final review findings, guide and README sync decisions,
 assumptions, unverified areas, remaining risks, and any reusable rule justified
 by repeated evidence.

@@ -1,6 +1,6 @@
 ---
 name: "publish-change"
-description: "Preflight and perform Commit, Push, or pull-request actions when the user explicitly authorizes those exact external Git or GitHub actions and their scope. Trigger on the explicit publication request even if readiness still needs verification; stop and report if review, validation, branch, or scope evidence is insufficient. Never trigger from implementation completion alone. Do not use to implement code, merge, release, tag, or publish unrelated work; force-push requires separate explicit authorization after its overwrite risk is explained."
+description: "Use only when the user explicitly authorizes specific Commit, Push, or pull-request actions and scope; preflight readiness before executing them. Do not use for implementation, merge, release, tag, force-push without separate authorization, or unrelated publication; implementation completion never triggers it."
 ---
 
 # Publish Change
@@ -10,9 +10,10 @@ authorization or losing local work.
 
 ## Workflow
 
-1. Confirm the exact requested actions: commit, push, and/or pull request. Each
-   authorization is independent: a PR-only request does not authorize a commit
-   or push, and a push request does not authorize a commit. If a requested
+1. Confirm the exact requested actions: commit, push, and/or pull request. One
+   request may authorize several actions when it explicitly lists them, but each
+   action remains independently scoped: a PR-only request does not authorize a
+   commit or push, and a push request does not authorize a commit. If a requested
    action lacks a prerequisite, stop and request the exact additional authority
    instead of inferring it. Treat prior implementation approval, mentioning this
    Skill, or asking how it works as insufficient authority for external writes.
@@ -39,9 +40,11 @@ authorization or losing local work.
 7. If a network or API call times out, preserve the local commit and branch.
    Check whether the remote branch or pull request was created before retrying
    so that a transient failure does not produce duplicates.
-8. Report each action that actually succeeded, its branch or URL, and any action
-   that remains incomplete. Never infer remote success from a local command
-   alone.
+8. Report `PUBLISHED` when every authorized action is confirmed, `PARTIAL` when
+   only some actions succeeded, or `BLOCKED` when preflight or a failed
+   prerequisite prevents publication. Report each action that actually
+   succeeded, its branch or URL, and any action that remains incomplete. Never
+   infer remote success from a local command alone.
 
 ## Boundaries
 
@@ -57,6 +60,7 @@ authorization or losing local work.
 
 ## Completion Evidence
 
-Report the committed files and commit identifier when created, the pushed branch
-when confirmed, the pull-request URL when created, validation already performed,
-and any remaining publication step.
+At handoff or completion, report the root handoff envelope with `PUBLISHED`,
+`PARTIAL`, or `BLOCKED` as `STATUS`. Include the committed files and commit
+identifier when created, the pushed branch when confirmed, the pull-request URL
+when created, validation already performed, and any remaining publication step.
