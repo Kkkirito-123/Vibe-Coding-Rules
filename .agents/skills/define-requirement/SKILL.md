@@ -9,6 +9,30 @@ Turn a raw request into the smallest decision-ready change contract. Decide how
 much specification is justified; do not make a permanent PRD the price of every
 small change.
 
+## Optional Unknowns Discovery
+
+Use this mode only for complex, unfamiliar, failure-prone, or materially
+uncertain L1/L2 work. Do not use it for L0 work or an explicitly low-risk task
+whose relevant facts are already clear.
+
+1. Inspect the source, tests, configuration, and authoritative documentation
+   before asking about repository facts that can be verified locally.
+2. Keep unresolved items in the conversation using this compact record; do not
+   create a permanent ledger:
+
+   ```text
+   UNKNOWN: the missing fact or decision
+   IMPACT: why it changes scope, architecture, security, or acceptance
+   EVIDENCE: what was inspected or what is still missing
+   STATE: unresolved | assumed | accepted
+   ```
+
+3. Ask one blocking question at a time, explaining why its answer matters. Ask
+   non-blocking questions together only when there are at most three.
+4. Move to `READY_FOR_APPROVAL` only after every material unknown is resolved,
+   stated as a reversible assumption, or explicitly accepted by the user.
+   Remain `NEEDS_INPUT` while a blocking unknown is unresolved.
+
 ## Workflow
 
 1. Read the root and applicable nested `AGENTS.md`. Inspect only enough existing
@@ -38,9 +62,17 @@ small change.
    For L0, report `ROUTE_L0` with the exact direct route and stop this workflow;
    no approval artifact is required.
 3. Resolve only material ambiguity. When interpretations would change user
-   behavior, public contracts, cost, security, or scope, list the alternatives
-   and request a decision. Otherwise state the smallest reversible assumption.
+   behavior, public contracts, cost, security, or scope, use Unknowns Discovery
+   when its conditions apply; list the alternatives and request a decision.
+   Otherwise state the smallest reversible assumption. When this workflow was
+   entered because an active requirement changed, compare it with the previous
+   approved contract, report only the material delta, preserve unchanged facts,
+   increment `CONTRACT_REVISION`, and return approval to `pending`.
 4. Produce the change contract:
+   - `CONTRACT_REF`: the current conversation for short L1 work, or the existing
+     Issue, PR, specification, design, or tracker for durable work
+   - `CONTRACT_REVISION`: start at `1` and increment for every material contract
+     change; never reuse approval from an earlier revision
    - goal
    - users or stakeholders
    - MVP
@@ -59,9 +91,9 @@ small change.
      creating it
 6. Present the latest complete contract as `READY_FOR_APPROVAL`, or report
    `NEEDS_INPUT` with only the blocking decisions. Approval applies only to that
-   latest complete contract: an ambiguous acknowledgement or permission to keep
-   inspecting is not approval. Do not start implementation until the user
-   explicitly confirms the contract.
+   latest complete revision: an ambiguous acknowledgement or permission to keep
+   inspecting is not approval. Record approval against `CONTRACT_REVISION`; do
+   not start implementation until the user explicitly confirms that revision.
 7. After approval, persist an L2 specification only when that artifact was part
    of the approved scope. If the user asked only for requirements or a PRD,
    report the artifact and stop. Otherwise route the approved objective without
@@ -100,5 +132,7 @@ universal filename.
 At handoff or completion, report the root handoff envelope. Use `ROUTE_L0`,
 `READY_FOR_APPROVAL`, or `NEEDS_INPUT` as `STATUS`; record whether approval is
 `not-required`, `pending`, or `confirmed`; include the classification, contract
-or blocking decisions, sources inspected, assumptions, proposed durable artifact
-if any, and the exact `NEXT_ROUTE`.
+or blocking decisions, any material unknown records and their final states,
+sources inspected, assumptions, proposed durable artifact if any, and the exact
+`NEXT_ROUTE`. For L1 or L2, also include `CONTRACT_REF` and
+`CONTRACT_REVISION`.

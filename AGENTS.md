@@ -72,6 +72,15 @@ Omit empty headings. Prefer a short accurate map over a generic handbook.
   users or stakeholders, MVP, non-goals, expected file scope, acceptance
   criteria, and risks, then wait for approval. One approval covers ordinary work
   in that plan; ask again only when scope or material risk changes.
+- For active L1 or L2 work, bind implementation to the latest complete contract
+  through `CONTRACT_REF` and `CONTRACT_REVISION`. Approval applies only to that
+  revision. A new requirement or a material change to behavior, scope,
+  acceptance, cost, security, or risk invalidates the current approval: stop,
+  report the delta, and route through `$define-requirement` before editing it.
+- Before creating a file, confirm that it is inside the approved component scope
+  and serves a current acceptance criterion or bounded slice. A new file alone
+  does not require a Guide update; a new durable module, entry point, ownership,
+  command, interface, data, or risk boundary does.
 - When ambiguity changes user-visible behavior, public contracts, cost, security,
   or scope, expose the interpretations and request a decision. Otherwise use the
   smallest reversible assumption and report it.
@@ -129,7 +138,9 @@ reviewed local result + separately authorized Commit / Push / PR -> $publish-cha
 At a workflow handoff or completion, report `STATUS`, `OBJECTIVE`, `SCOPE`,
 `APPROVAL` (`not-required`, `pending`, or `confirmed`), `EVIDENCE`, `UNVERIFIED`,
 `REMAINING_RISK`, and `NEXT_ROUTE`. This handoff envelope is not required for
-simple L0 work that does not enter a repository Skill.
+simple L0 work that does not enter a repository Skill. For active L1 or L2 work,
+also report `CONTRACT_REF` and `CONTRACT_REVISION`; do not copy the full contract
+into every handoff.
 
 Simple queries, read-only reviews, diagnosis without implementation, and trivial
 mechanical fixes may follow the core contract directly. A localized low-risk
@@ -147,7 +158,9 @@ proven, otherwise use `$define-requirement`.
 ## 5. Keep Architecture Current
 
 `AGENTS.md` describes how the repository works now; it is not a changelog,
-backlog, or implementation dump. Update every owning guide affected by the same
+backlog, or implementation dump. Active requirements, approval revisions, slice
+progress, blockers, and acceptance evidence belong in the approved contract or
+checkpoint, not in `AGENTS.md`. Update every owning guide affected by the same
 change when code changes any durable fact below; update the root too when the
 fact is repository-wide:
 
@@ -185,6 +198,12 @@ orientation guide, and link to it instead of duplicating it.
   compatibility, generated files, and scope drift.
 - Use structured cross-session state only for complex work that needs it. Prefer
   an existing Issue, PR, specification, or tracker over parallel TODO files.
+  Keep the goal in the approved contract; a checkpoint needs only the contract
+  reference and revision, current slice, allowed scope, dependencies, status,
+  acceptance evidence, blocker, and next action. After context reduction,
+  session resume, or uncertain continuity, reread the rules, current contract,
+  latest checkpoint, and Git state; stop if a required source is unavailable or
+  if their revisions or scopes disagree.
 - Add module guides, scripts, a `Makefile`, specifications, decision records, or
   roadmaps only after repeated work or durable coordination proves the need.
 - A scoped branch and PR are recommended for substantive work, but are not a

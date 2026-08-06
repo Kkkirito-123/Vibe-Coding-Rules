@@ -2,10 +2,22 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A personal, cross-agent engineering standard for disciplined AI-assisted
-development. Use it as a GitHub template so every new project begins with the
-same boundaries, requirement checkpoints, delivery workflow, evidence rules, and
-an `AGENTS.md` that is rewritten with the project's real current architecture.
+> [!IMPORTANT]
+> A personal, cross-agent engineering standard for disciplined AI-assisted
+> development. Use it as a GitHub template so every new project begins with the
+> same boundaries, requirement checkpoints, delivery workflow, evidence rules,
+> and an `AGENTS.md` rewritten with the project's real current architecture.
+>
+> **2026-08-07 update: reducing goal drift in long-running work**
+>
+> In practice, long-running tasks can drift when requirements are added or
+> changed, context is reduced, or new files accumulate. This update reduces the
+> responsibility of `AGENTS.md`: it keeps only stable project guidance and the
+> current architecture, while active requirements, approval revisions, and slice
+> progress move to versioned task contracts and checkpoints. New-file scope
+> checks and recovery checks stop implementation when the requirement or
+> contract no longer agrees, so the latest contract must be confirmed before
+> work continues.
 
 The standard is intentionally adaptive: small work stays small; complex work
 earns durable specifications, deeper guides, scripts, or platform gates only
@@ -176,6 +188,33 @@ Special routes remain independent: the first approved template setup uses
 `$sync-project-guide`; Commit, Push, or PR actions use `$publish-change` only
 after those exact actions are separately authorized.
 
+## Extra Safeguards for Complex Work
+
+These safeguards activate only when a task has material uncertainty, a failure,
+or elevated risk. They do not add steps to ordinary queries or small changes.
+
+### Unclear Requirements: Confirm Before Implementation
+
+When adding login support, `$define-requirement` first inspects the existing user
+model and implementation, then confirms key requirements such as the login
+method, session lifetime, and account recovery. Implementation begins only after
+decisions that affect the feature scope are resolved.
+
+### Unclear Failure: Find the Cause Before Fixing It
+
+When a null value crashes the application, `$implement-change` first reproduces
+the failure and traces the data source. It uses the smallest useful diagnostic
+to confirm the cause, fixes the actual fault, and adds a regression test. If the
+cause cannot be confirmed, it does not submit a speculative fix.
+
+### High-Risk Change: Add Independent Review
+
+For changes involving payments, security, permissions, data structures, or
+public interfaces, `$deliver-change` adds an independent review after
+implementation and validation. The review checks requirement coverage, risk,
+and supporting evidence. Serious findings must be fixed or explicitly accepted
+by the user before delivery continues.
+
 ## How Skills Hand Off Work
 
 Skill "communication" is a structured handoff, not an implicit conversation
@@ -193,6 +232,11 @@ and evidence to the next routed workflow. At handoff or completion it reports:
 | `REMAINING_RISK` | Known residual risk after the current stage |
 | `NEXT_ROUTE` | The next Skill or direct completion path |
 
+For active L1 or L2 work, the handoff also carries `CONTRACT_REF` and
+`CONTRACT_REVISION`. Approval belongs to that revision, not to a topic in
+general. The full contract stays in its owning conversation, Issue, PR,
+specification, design, or tracker instead of being copied into every handoff.
+
 Example handoff from a localized fix:
 
 ```text
@@ -208,6 +252,30 @@ NEXT_ROUTE: $sync-project-guide
 
 Simple L0 questions that never enter a repository Skill do not need this
 envelope.
+
+## How Long Work Stays Aligned
+
+`AGENTS.md` is the stable project guide, not the current feature backlog or task
+log. A short L1 change may keep its versioned contract in the conversation. A
+multi-session or L2 change reuses one durable Issue, PR, specification, design,
+or tracker. Its checkpoint stores only the contract reference and revision,
+current slice, allowed scope, dependencies, status, acceptance evidence,
+blocker, and one next action.
+
+When the user adds a requirement or changes behavior, scope, acceptance, cost,
+security, or material risk, the current approval no longer applies. The active
+implementation stops, reports the delta, and routes to `$define-requirement` for
+the next complete revision. Clarifications that leave the contract unchanged do
+not trigger another approval.
+
+Before a new file is created, it must map to the approved component scope and a
+current acceptance criterion or bounded slice. Ordinary implementation files do
+not enter `AGENTS.md`; only durable changes to modules, entry points, ownership,
+commands, interfaces, data, or risk boundaries update the project guide. After
+context reduction or session resume, the Agent rereads the rules, current
+contract, latest checkpoint, and Git state before continuing. If a required
+source is unavailable or the revision and scope no longer agree, it stops and
+returns to `$define-requirement` instead of reconstructing intent from memory.
 
 ## Current Workflow Guarantees
 
