@@ -71,7 +71,9 @@
 
 ## 4. 通过仓库 Skill 路由工作
 
-可复用工作流位于 `.agents/skills/`，只在任务范围匹配时加载：
+可复用工作流位于 `.agents/skills/`，采用渐进式披露。会话启动时只根据每个 Skill 的 `name` 和
+`description` 进行路由；只有任务范围匹配后才加载完整 `SKILL.md`，不得预先加载全部 Skill
+正文：
 
 ```text
 尚未批准或存在歧义的修改 -> $define-requirement -> 用户确认
@@ -94,13 +96,17 @@
   报告所需更新；已批准流程也只能编辑授权范围内的文件。
 - `$publish-change` 只执行用户明确授权的 Commit、Push 或 PR 动作，不得隐式触发。
 
+工作流交接或完成时，报告 `STATUS`、`OBJECTIVE`、`SCOPE`、`APPROVAL`
+（`not-required`、`pending` 或 `confirmed`）、`EVIDENCE`、`UNVERIFIED`、
+`REMAINING_RISK` 和 `NEXT_ROUTE`。未进入仓库 Skill 的简单 L0 工作无需使用该交接格式。
+
 简单查询、只读审查、不含实现的诊断和纯机械式小修复可以直接遵循核心契约。目标和成功条件
 已经明确的局部低风险行为修复，只有在不跨越安全、权限、公共契约、数据完整性、依赖、迁移、
 破坏性操作或其他高影响边界时，才可以直接使用 `$implement-change`，无需需求审批或端到端
-交付流程。客户端不能原生发现 Skill 时，必须在本指南路由后读取
-`.agents/skills/<skill-name>/SKILL.md`。Skill 缺失或不可读时，报告该事实并遵循核心契约，不得
-声称已经运行 Skill。起初不明确的 Bug 可以先只读定位；定位后只有全部满足低风险直达条件时
-才使用该路径，否则转入 `$define-requirement`。
+交付流程。客户端不能原生发现 Skill 时，必须在本指南路由后只读取命中的
+`.agents/skills/<skill-name>/SKILL.md`，不得读取全部 Skill 正文。Skill 缺失或不可读时，报告
+该事实并遵循核心契约，不得声称已经运行 Skill。起初不明确的 Bug 可以先只读定位；定位后只有
+全部满足低风险直达条件时才使用该路径，否则转入 `$define-requirement`。
 
 ## 5. 保持架构最新
 
@@ -167,7 +173,7 @@ README.md             英文使用指南和设计依据
 README.zh-CN.md       中文使用指南
 LICENSE               本仓库原创内容的 MIT 许可条款
 ATTRIBUTIONS.md        外部来源、许可证及纳入范围清单
-.agents/skills/       需求、初始化、交付、实现、指南同步和显式发布工作流
+.agents/skills/       英文权威工作流及相邻的中文人类可读译文
 .github/workflows/    对 PR 和 main 执行只读 GitHub Actions 验证
 scripts/              规则包的标准库验证和回归测试
 .gitignore            最小本地文件保护

@@ -24,8 +24,9 @@
   -> 只有明确授权后才发布
 ```
 
-`AGENTS.md` 是持久规则权威和当前运行地图。可复用流程位于 `.agents/skills/`，按需加载；
-确定性规则包检查位于 `scripts/`。
+`AGENTS.md` 是持久规则权威和当前运行地图。可复用流程位于 `.agents/skills/`，采用渐进式披露：
+先根据 `name` 和 `description` 路由，只在命中后加载所选英文 `SKILL.md` 正文。确定性规则包
+检查位于 `scripts/`。
 
 ## 仓库地图
 
@@ -37,7 +38,7 @@ README.md             英文使用指南和设计依据
 README.zh-CN.md       中文使用指南
 LICENSE               本仓库原创内容的 MIT 许可条款
 ATTRIBUTIONS.md        已审计的外部来源与许可证清单
-.agents/skills/       六个仓库级工作流 Skill
+.agents/skills/       六个英文权威工作流 Skill 及相邻的中文人类可读译文
 .github/workflows/    对 PR 和 main 分支推送执行只读验证
 scripts/              规则包的标准库验证和回归测试
 .gitignore            最小本地文件保护
@@ -70,7 +71,8 @@ bootstrap-repository 工作流。保留核心工程契约和仓库 Skills，删�
 ```
 
 Codex 可以原生调用 `$define-requirement` 和 `$bootstrap-repository`。客户端不能发现仓库 Skill
-时，应在 `AGENTS.md` 路由后读取对应的 `.agents/skills/<name>/SKILL.md`。
+时，只应在 `AGENTS.md` 路由命中后读取对应的 `.agents/skills/<name>/SKILL.md`。每个相邻的
+`SKILL.zh-CN.md` 都是面向人的译文，不参与路由和执行。
 
 ## 需求与 PRD 策略
 
@@ -97,6 +99,107 @@ Codex 可以原生调用 `$define-requirement` 和 `$bootstrap-repository`。客
 | `$publish-change` | 预检并执行明确授权的 Commit、Push 或 PR 动作；修改尚未就绪时停止 |
 
 `$publish-change` 禁止隐式调用。完成实现不代表获得外部写入权限。
+
+## 请求如何经过 Skills
+
+Skills 是路由，不是必须逐项执行的检查表。任务只加载并遵循当前阶段需要的工作流，不会按顺序
+运行全部六个 Skill。
+
+### 案例一：询问程序
+
+```text
+“这个模块做什么？不要修改。”
+  -> 读取 AGENTS.md
+  -> 分级为 L0 只读工作
+  -> 检查源码、测试和文档
+  -> 直接回答；无需进入仓库 Skill
+```
+
+### 案例二：修复一个明确的低风险 Bug
+
+```text
+“修复这个函数收到 null 参数时崩溃的问题。”
+  -> 确认目标、行为和成功检查均准确
+  -> $implement-change
+  -> 运行聚焦回归检查
+  -> 分别作出 Guide 和 README 同步决定
+```
+
+如果检查发现需要新增依赖、修改公共 API 或 Schema、超出允许范围、削弱测试，或引入新的安全
+与数据完整性决策，`$implement-change` 必须停止，并把工作路由回 `$define-requirement` 或进入
+`$deliver-change`。
+
+### 案例三：交付普通功能或重构
+
+```text
+“给这个应用增加用户登录。”
+  -> $define-requirement
+  -> 使用 READY_FOR_APPROVAL 提交目标、用户、MVP、非目标、范围、
+     验收标准、验证方式和风险
+  -> 用户明确批准一次
+  -> $deliver-change
+       -> 每个有边界切片使用 $implement-change
+       -> 集成验证并审查完整 Diff
+       -> $sync-project-guide
+  -> 最终交付报告
+```
+
+当前契约只设置一次批准检查点。除非范围、用户可见行为、公共契约、成本、安全或重大风险发生
+变化，否则 Agent 不会在 Skill 之间重复请求确认。
+
+### 案例四：处理高影响修改
+
+API 或 Schema 变化、迁移、生产依赖变化、权限、破坏性行为及其他 L2 工作，先使用
+`$define-requirement` 复用或建立持久规格，其中包括发布和恢复决定。批准后由
+`$deliver-change` 负责实现和集成证据。
+
+特殊路径保持独立：首次批准的模板初始化使用 `$bootstrap-repository`；只涉及 Guide 或 README
+的任务使用 `$sync-project-guide`；Commit、Push 或 PR 只有在这些准确动作获得单独授权后才使用
+`$publish-change`。
+
+## Skills 如何交接工作
+
+Skill 的“通信”是结构化交接，不是文件之间进行隐式对话。当前工作流把已批准目标、范围、状态
+和证据交给下一个命中的工作流。交接或完成时报告：
+
+| 字段 | 含义 |
+| --- | --- |
+| `STATUS` | 当前工作流结果，例如 `IMPLEMENTED`、`BLOCKED` 或 `DELIVERED` |
+| `OBJECTIVE` | 当前追求的单一结果 |
+| `SCOPE` | 允许的文件、组件和明确排除项 |
+| `APPROVAL` | `not-required`、`pending` 或 `confirmed` |
+| `EVIDENCE` | 实际执行的检查及其能够证明的内容 |
+| `UNVERIFIED` | 当前证据未覆盖的行为 |
+| `REMAINING_RISK` | 当前阶段结束后的已知剩余风险 |
+| `NEXT_ROUTE` | 下一个 Skill 或直接完成路径 |
+
+一个局部修复的交接示例：
+
+```text
+STATUS: IMPLEMENTED
+OBJECTIVE: 防止 null 输入导致解析器崩溃
+SCOPE: 解析器参数验证及其聚焦回归测试
+APPROVAL: not-required
+EVIDENCE: 聚焦回归测试已通过
+UNVERIFIED: 未运行完整端到端测试套件
+REMAINING_RISK: 解析器参数验证之外没有已知行为变化
+NEXT_ROUTE: $sync-project-guide
+```
+
+从未进入仓库 Skill 的简单 L0 问题不需要该交接格式。
+
+## 当前工作流保证
+
+- **渐进式披露：**先根据每个 Skill 的简短 `name` 和 `description` 路由，然后只加载命中的英文
+  `SKILL.md` 正文。
+- **一个执行权威：**英文 `SKILL.md` 定义行为；相邻的 `SKILL.zh-CN.md` 是同步的人类可读译文。
+- **显式转移：**每个工作流都有如实的完成状态和准确下一路由；`$implement-change` 会停止，而
+  不是静默扩大范围。
+- **保留证据：**`$deliver-change` 把验收标准映射到组件和检查，不复用因集成而失效的证据。
+- **低扰动指南：**只有下一个 Agent 在安全编辑相关区域前必须知道某项事实时，
+  `$sync-project-guide` 才记录它。
+- **有边界的发布：**一次请求可以授权多个明确列出的发布动作，但不得推断未列出的 Commit、
+  Push、PR、Merge、Release 或 Force Push 权限。
 
 ## 个人工程原则
 
@@ -167,13 +270,14 @@ python3 scripts/validate-rules.py
 
 ## 跨 Agent 兼容
 
-- Codex 原生发现 `.agents/skills/` 中的仓库 Skill。
+- Codex 原生发现 `.agents/skills/` 中作为英文权威的 `SKILL.md`；相邻的 `SKILL.zh-CN.md` 是
+  面向人的中文译文。
 - Claude Code 读取 `CLAUDE.md`，由它导入同一份 `AGENTS.md`。Claude 的原生 Skill 路径不同，
-  因此本模板通过 `AGENTS.md` 显式路由文件，不维护第二套 Skill 正文。
+  因此本模板通过 `AGENTS.md` 显式路由文件，不维护第二套客户端专属的可执行 Skill 正文。
 - 其他客户端可以读取 `AGENTS.md` 及路由到的 `SKILL.md` 来执行同一文件协议；未验证时不宣称
   支持原生发现。
 
-这样可以保持一个权威工作流正文，避免不同客户端之间发生漂移。
+这样可以保持一个可执行工作流权威，同时保留同步的中文人类可读译文。
 
 ## 设计依据
 

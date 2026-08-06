@@ -1,6 +1,6 @@
 ---
 name: "sync-project-guide"
-description: "Inspect final change evidence and decide separately whether root or module Agent guidance and user-facing README content need synchronization. Use for an explicit guidance check, an explicitly authorized guide or README update, or the formal final stage of an approved delivery or bootstrap when layout, ownership, architecture, flows, commands, configuration, data or storage, contracts, compatibility, security, workflow or Skill routing, quality gates, generated-code ownership, license or distribution boundaries, runtime behavior, setup, or user behavior may have changed. Edit only within the authorized file scope; otherwise report the required update. Do not trigger from an isolated completion statement or use for changelogs, temporary status, future plans, or internal refactors that leave relevant facts unchanged."
+description: "Use to check or synchronize Agent guidance and README content when durable repository facts or user-facing behavior may have changed, including the final stage of approved delivery or bootstrap. Do not use to edit in check-only mode, or for temporary status, changelogs, future plans, or changes that leave those facts unchanged."
 ---
 
 # Sync Project Guide
@@ -18,7 +18,9 @@ into a changelog, backlog, or copy of implementation detail.
    untracked files, the root guide, and every closest guide governing a changed
    area. Use source and executable tests for current behavior and an approved
    specification for intended behavior; report material drift.
-2. Compare the change against these durable facts:
+2. For each candidate fact, ask whether the next Agent must know it before safely
+   editing the affected area. If not, it does not belong in `AGENTS.md`. Compare
+   qualifying changes against these durable facts:
    - top-level layout, module ownership, service topology, or primary entry points
    - main request, data, event, or agent execution flow
    - dependency direction, public contracts, protocols, or compatibility rules
@@ -53,6 +55,8 @@ into a changelog, backlog, or copy of implementation detail.
 ## Boundaries
 
 - Do not update a guide merely because files changed.
+- Ordinary file changes, internal implementation details, and temporary progress
+  are not durable facts by themselves.
 - A request to check, review, or report is not edit authorization. Do not modify
   a file excluded by the approved scope even when it needs an update.
 - Do not add implementation trivia, timestamps, commit SHAs, temporary progress,
@@ -65,7 +69,8 @@ into a changelog, backlog, or copy of implementation detail.
 
 ## Completion Evidence
 
-State both final guide and README statuses, identify the durable and user-facing
-facts considered, list any authorized guide, translation, and README files
-changed, identify required but unauthorized updates, cite the repository
-evidence, and note any remaining uncertainty.
+At handoff or completion, report the root handoff envelope without inventing a
+combined sync status. Put the independent `GUIDE_*` and `README_*` decisions in
+`STATUS`; identify the durable and user-facing facts considered, list authorized
+guide, translation, and README files changed, identify required but unauthorized
+updates, cite repository evidence, and note any remaining uncertainty.

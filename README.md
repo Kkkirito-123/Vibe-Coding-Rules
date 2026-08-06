@@ -27,8 +27,9 @@ substantive change
 ```
 
 `AGENTS.md` is the persistent authority and current operating map. Reusable
-procedures live in `.agents/skills/` and load only when needed. Deterministic
-package checks live in `scripts/`.
+procedures live in `.agents/skills/` and use progressive disclosure: routing
+starts from `name` and `description`, and only the selected English `SKILL.md`
+body loads when needed. Deterministic package checks live in `scripts/`.
 
 ## Repository Map
 
@@ -40,7 +41,8 @@ README.md             English adoption guide and design rationale
 README.zh-CN.md       Chinese adoption guide
 LICENSE               MIT terms for this repository's original work
 ATTRIBUTIONS.md        Audited external-source and license register
-.agents/skills/       Six repository-scoped workflow Skills
+.agents/skills/       Six English-authoritative workflow Skills with adjacent
+                      human-facing Chinese translations
 .github/workflows/    Read-only validation for PRs and main-branch pushes
 scripts/              Standard-library validation and regression tests
 .gitignore            Minimal local-file protection
@@ -81,7 +83,8 @@ slice is declared complete.
 
 Codex can invoke `$define-requirement` and `$bootstrap-repository` natively. A
 client without repository Skill discovery should read the corresponding
-`.agents/skills/<name>/SKILL.md` files when `AGENTS.md` routes to them.
+`.agents/skills/<name>/SKILL.md` only when `AGENTS.md` routes to it. Each adjacent
+`SKILL.zh-CN.md` is a human-facing translation, not a routing or execution source.
 
 ## Requirement and PRD Policy
 
@@ -111,6 +114,116 @@ changes.
 
 `$publish-change` disables implicit invocation. Completing an implementation
 never grants authority for an external write.
+
+## How Requests Move Through Skills
+
+Skills are routes, not a checklist. A task loads and follows only the workflow
+needed for its current stage; it does not run all six Skills in sequence.
+
+### Case 1: Ask About a Program
+
+```text
+"What does this module do? Do not modify it."
+  -> read AGENTS.md
+  -> classify as L0 read-only work
+  -> inspect source, tests, and documentation
+  -> answer directly; no repository Skill is required
+```
+
+### Case 2: Fix One Clear, Low-Risk Bug
+
+```text
+"Fix the crash when this function receives a null argument."
+  -> establish that the target, behavior, and success check are exact
+  -> $implement-change
+  -> run the focused regression check
+  -> make independent Guide and README sync decisions
+```
+
+If inspection reveals a dependency, public API or schema change, work outside
+the allowed scope, weakened tests, or a new security or data-integrity decision,
+`$implement-change` stops and routes the work back to `$define-requirement` or
+into `$deliver-change`.
+
+### Case 3: Deliver a Normal Feature or Refactor
+
+```text
+"Add user login to this application."
+  -> $define-requirement
+  -> READY_FOR_APPROVAL with goal, users, MVP, non-goals, scope,
+     acceptance criteria, validation, and risks
+  -> one explicit user approval
+  -> $deliver-change
+       -> $implement-change for each bounded slice
+       -> integrated validation and complete Diff review
+       -> $sync-project-guide
+  -> final delivery report
+```
+
+The approval checkpoint occurs once for the current contract. The Agent does not
+request confirmation between Skills unless scope, user-visible behavior, public
+contracts, cost, security, or material risk changes.
+
+### Case 4: Handle a High-Impact Change
+
+API or schema changes, migrations, production dependency changes, permissions,
+destructive behavior, and other L2 work first use `$define-requirement` to reuse
+or establish a durable specification, including rollout and recovery decisions.
+After approval, `$deliver-change` owns implementation and integrated evidence.
+
+Special routes remain independent: the first approved template setup uses
+`$bootstrap-repository`; a Guide- or README-only task uses
+`$sync-project-guide`; Commit, Push, or PR actions use `$publish-change` only
+after those exact actions are separately authorized.
+
+## How Skills Hand Off Work
+
+Skill "communication" is a structured handoff, not an implicit conversation
+between files. The active workflow passes the approved objective, scope, state,
+and evidence to the next routed workflow. At handoff or completion it reports:
+
+| Field | Meaning |
+| --- | --- |
+| `STATUS` | Current workflow result, such as `IMPLEMENTED`, `BLOCKED`, or `DELIVERED` |
+| `OBJECTIVE` | The single outcome being pursued |
+| `SCOPE` | Allowed files, components, and explicit exclusions |
+| `APPROVAL` | `not-required`, `pending`, or `confirmed` |
+| `EVIDENCE` | Checks actually run and what they prove |
+| `UNVERIFIED` | Behavior not covered by current evidence |
+| `REMAINING_RISK` | Known residual risk after the current stage |
+| `NEXT_ROUTE` | The next Skill or direct completion path |
+
+Example handoff from a localized fix:
+
+```text
+STATUS: IMPLEMENTED
+OBJECTIVE: Prevent a null input from crashing the parser
+SCOPE: Parser validation and its focused regression test
+APPROVAL: not-required
+EVIDENCE: Focused regression test passed
+UNVERIFIED: Full end-to-end suite was not run
+REMAINING_RISK: No known behavior change outside parser validation
+NEXT_ROUTE: $sync-project-guide
+```
+
+Simple L0 questions that never enter a repository Skill do not need this
+envelope.
+
+## Current Workflow Guarantees
+
+- **Progressive disclosure:** route from each Skill's short `name` and
+  `description`, then load only the selected English `SKILL.md` body.
+- **One execution authority:** English `SKILL.md` files define behavior;
+  adjacent `SKILL.zh-CN.md` files are synchronized human-facing translations.
+- **Explicit transitions:** every workflow has truthful completion states and an
+  exact next route; `$implement-change` stops instead of silently widening scope.
+- **Evidence preservation:** `$deliver-change` maps acceptance criteria to
+  components and checks, and never reuses evidence invalidated by integration.
+- **Low-churn guidance:** `$sync-project-guide` records a fact only when the next
+  Agent must know it before safely editing the affected area.
+- **Bounded publication:** one request may authorize several explicitly listed
+  publication actions, but omitted Commit, Push, PR, merge, release, or
+  force-push authority is never inferred.
 
 ## Personal Engineering Principles
 
@@ -201,14 +314,17 @@ python3 scripts/validate-rules.py
 
 ## Cross-Agent Portability
 
-- Codex discovers repository Skills in `.agents/skills/`.
+- Codex discovers the English-authoritative `SKILL.md` files in
+  `.agents/skills/`; adjacent `SKILL.zh-CN.md` files are human-facing translations.
 - Claude Code reads `CLAUDE.md`, which imports the same `AGENTS.md`. Its native
   Skill path differs, so this template uses the explicit file routing in
-  `AGENTS.md` instead of maintaining a second copy of every Skill.
+  `AGENTS.md` instead of maintaining a second client-specific executable copy of
+  every Skill.
 - Other clients can follow the same file protocol by reading `AGENTS.md` and the
   routed `SKILL.md`. Native discovery is not assumed unless it has been verified.
 
-This keeps one authoritative workflow body and avoids cross-client drift.
+This keeps one executable workflow authority while retaining synchronized
+human-facing Chinese translations.
 
 ## Design Evidence
 

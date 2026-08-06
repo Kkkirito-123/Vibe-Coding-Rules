@@ -1,6 +1,6 @@
 ---
 name: "define-requirement"
-description: "Classify and define an unapproved or ambiguous repository change before implementation. Use for an unapproved template bootstrap, feature, refactor, multi-file change, public API or compatibility decision, dependency or schema change, destructive action, PRD request, or other high-impact work that still needs a clear goal, users, MVP, non-goals, scope, acceptance criteria, risks, or approval. Do not use for read-only questions, diagnosis without implementation, a localized low-risk fix with an exact target and success check, or work that already has an approved change contract."
+description: "Use before implementing an unapproved or ambiguous feature, refactor, multi-file change, dependency or schema change, destructive action, or other high-impact work that needs a bounded contract and approval. Do not use for read-only work, diagnosis without implementation, an exact localized low-risk fix, or work with an approved change contract."
 ---
 
 # Define Requirement
@@ -35,6 +35,8 @@ small change.
      compatibility, or migration effects, permission changes, data migration,
      destructive behavior, expensive providers, several stakeholders, or a
      decision that needs long-lived ownership.
+   For L0, report `ROUTE_L0` with the exact direct route and stop this workflow;
+   no approval artifact is required.
 3. Resolve only material ambiguity. When interpretations would change user
    behavior, public contracts, cost, security, or scope, list the alternatives
    and request a decision. Otherwise state the smallest reversible assumption.
@@ -44,6 +46,7 @@ small change.
    - MVP
    - non-goals
    - expected file or component scope
+   - approval state
    - observable acceptance criteria
    - risks and trade-offs
    - assumptions, open decisions, and validation approach
@@ -54,9 +57,11 @@ small change.
    - L2: propose the existing Issue, specification, design, or tracker to update;
      if none exists, propose a path and contents, then wait for approval before
      creating it
-6. Present `READY_FOR_APPROVAL` when the contract is complete, or `NEEDS_INPUT`
-   with only the blocking decisions. Do not start implementation until required
-   approval is explicit.
+6. Present the latest complete contract as `READY_FOR_APPROVAL`, or report
+   `NEEDS_INPUT` with only the blocking decisions. Approval applies only to that
+   latest complete contract: an ambiguous acknowledgement or permission to keep
+   inspecting is not approval. Do not start implementation until the user
+   explicitly confirms the contract.
 7. After approval, persist an L2 specification only when that artifact was part
    of the approved scope. If the user asked only for requirements or a PRD,
    report the artifact and stop. Otherwise route the approved objective without
@@ -92,6 +97,8 @@ universal filename.
 
 ## Completion Evidence
 
-Report the classification, contract or blocking decisions, sources inspected,
-assumptions, proposed durable artifact if any, and the exact next approved
-workflow.
+At handoff or completion, report the root handoff envelope. Use `ROUTE_L0`,
+`READY_FOR_APPROVAL`, or `NEEDS_INPUT` as `STATUS`; record whether approval is
+`not-required`, `pending`, or `confirmed`; include the classification, contract
+or blocking decisions, sources inspected, assumptions, proposed durable artifact
+if any, and the exact `NEXT_ROUTE`.

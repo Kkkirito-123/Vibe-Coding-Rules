@@ -95,8 +95,10 @@ Omit empty headings. Prefer a short accurate map over a generic handbook.
 
 ## 4. Route Work Through Repository Skills
 
-Reusable workflows live under `.agents/skills/` and load only when their scope
-matches the task:
+Reusable workflows live under `.agents/skills/` and use progressive disclosure.
+At session start, route with each Skill's `name` and `description`; load the full
+`SKILL.md` only after its scope matches the task. Do not preload every Skill
+body:
 
 ```text
 unapproved or ambiguous change -> $define-requirement -> approval
@@ -124,16 +126,21 @@ reviewed local result + separately authorized Commit / Push / PR -> $publish-cha
 - `$publish-change` performs only the exact Commit, Push, or PR actions explicitly
   authorized by the user; it must not trigger implicitly.
 
+At a workflow handoff or completion, report `STATUS`, `OBJECTIVE`, `SCOPE`,
+`APPROVAL` (`not-required`, `pending`, or `confirmed`), `EVIDENCE`, `UNVERIFIED`,
+`REMAINING_RISK`, and `NEXT_ROUTE`. This handoff envelope is not required for
+simple L0 work that does not enter a repository Skill.
+
 Simple queries, read-only reviews, diagnosis without implementation, and trivial
 mechanical fixes may follow the core contract directly. A localized low-risk
 behavioral fix with a clear target and success check may use
 `$implement-change` without a requirement-approval or end-to-end delivery
 workflow only when it does not cross a security, permission, public-contract,
 data-integrity, dependency, migration, destructive, or other high-impact
-boundary. A client without native Skill discovery must read
-`.agents/skills/<skill-name>/SKILL.md` when this guide routes to it. If a Skill
-is missing or unreadable, report that fact and follow the core contract; never
-claim the Skill ran. An initially unclear bug may be inspected read-only first;
+boundary. A client without native Skill discovery must read only the routed
+`.agents/skills/<skill-name>/SKILL.md`, not every Skill body. If a Skill is
+missing or unreadable, report that fact and follow the core contract; never claim
+the Skill ran. An initially unclear bug may be inspected read-only first;
 after inspection, use the low-risk direct route only if all its conditions are
 proven, otherwise use `$define-requirement`.
 
@@ -214,8 +221,8 @@ README.md             English adoption guide and design rationale
 README.zh-CN.md       Chinese adoption guide
 LICENSE               MIT terms for this repository's original work
 ATTRIBUTIONS.md        External-source, license, and inclusion-scope register
-.agents/skills/       Requirement, bootstrap, delivery, implementation,
-                      guide-sync, and explicit-publication workflows
+.agents/skills/       English-authoritative workflows with adjacent
+                      human-facing Chinese translations
 .github/workflows/    Read-only GitHub Actions validation for PRs and main
 scripts/              Standard-library validation and regression tests
 .gitignore            Minimal local-file protection

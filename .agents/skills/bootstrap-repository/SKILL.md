@@ -1,6 +1,6 @@
 ---
 name: "bootstrap-repository"
-description: "Inspect a repository created from this template and replace template-only context with a concise, verified project-specific operating map while retaining the personal engineering contract and repository Skills. Use for the first approved repository bootstrap or when the user explicitly asks to establish the real product overview, architecture, directory responsibilities, commands, boundaries, and validation. This specialized workflow takes precedence over deliver-change; if bootstrap is not approved, use define-requirement first. Do not use for routine changes after bootstrap."
+description: "Use for the first approved bootstrap of a repository created from this template, replacing template context with verified project facts while retaining baseline rules and Skills. Do not use for routine post-bootstrap changes or an unapproved bootstrap."
 ---
 
 # Bootstrap Repository
@@ -17,7 +17,13 @@ without discarding the reusable personal engineering baseline.
 2. Read the root and applicable nested `AGENTS.md`. Inspect Git status,
    manifests, source, tests, CI, scripts, and existing documentation before
    describing the project.
-3. Identify only verified facts that help an agent work safely:
+3. Rank evidence in this order: source, executable tests, and CI; manifests,
+   configuration, and scripts; current documentation; then unverified claims.
+   Prefer current executable evidence when sources conflict and report material
+   drift. Label commands as either actually executed or discovered from the
+   repository; do not run mutating setup, installation, or migration merely to
+   verify a command.
+4. Identify only verified facts that help an agent work safely:
    - repository positioning and users
    - high-level architecture and primary request, data, event, or execution flow
    - existing directories, entry points, and module responsibilities
@@ -28,7 +34,7 @@ without discarding the reusable personal engineering baseline.
    - dependency, protocol, compatibility, security, generated-code, license,
      distribution, or runtime boundaries
    - sensitive areas and runtime truths that are easy to miss
-4. Rewrite the root guide as one coherent project document:
+5. Rewrite the root guide as one coherent project document:
    - preserve the operative intent of authority, working-contract, Skill-routing,
      architecture-sync, evidence, and publication boundaries
    - remove template-only bootstrap instructions after they have served their
@@ -37,25 +43,25 @@ without discarding the reusable personal engineering baseline.
      architecture, flow, directory responsibilities, commands, boundaries, and
      validation
    - omit headings with no useful verified content
-5. Retain `.agents/skills/` as the repository workflow layer. Adapt a Skill only
+6. Retain `.agents/skills/` as the repository workflow layer. Adapt a Skill only
    when a real project constraint requires it; do not delete the personal
    baseline merely because bootstrap is complete.
-6. Keep `CLAUDE.md` as a thin import of the root authority. Synchronize retained
+7. Keep `CLAUDE.md` as a thin import of the root authority. Synchronize retained
    translations without changing the English authority. Add a tool-native
    adapter only when the project uses and verifies it; do not duplicate Skill
    bodies across client-specific directories.
-7. Preserve the root `LICENSE` copyright and permission notice for retained
+8. Preserve the root `LICENSE` copyright and permission notice for retained
    template material. Retain and update `ATTRIBUTIONS.md` while the copied rules
    package or its referenced interoperability and design sources remain in the
    project. A different project-wide license, additional copyright holder, or
    removal of a notice requires an explicit maintainer decision and a
    compatibility review; never present third-party work as relicensed by the
    derived project.
-8. Replace template-specific README content with the real product overview and
+9. Replace template-specific README content with the real product overview and
    quick start after those facts are confirmed. Remove design-reference details
    that no longer describe retained material, but keep the README's current
    license and attribution links accurate.
-9. Run available repository validation and inspect the final Diff. This template
+10. Run available repository validation and inspect the final Diff. This template
    uses `python3 scripts/validate-rules.py --template`; after replacing its
    template-only adoption files, retain and document the portable
    `python3 scripts/validate-rules.py` mode plus the real project's quality
@@ -81,6 +87,8 @@ without discarding the reusable personal engineering baseline.
 
 ## Completion Evidence
 
-Report the files changed, facts established and their evidence, checks actually
-run, omitted sections, unverified areas, remaining risks, and the planned
-architecture-sync checkpoint for the first vertical slice.
+At handoff or completion, report the root handoff envelope with `BOOTSTRAPPED`,
+`PARTIAL`, or `BLOCKED` as `STATUS`. Include the files changed, facts established
+and their evidence strength, commands executed versus only discovered, checks
+actually run, omitted sections, unverified areas, remaining risks, and the
+planned architecture-sync checkpoint for the first vertical slice.
