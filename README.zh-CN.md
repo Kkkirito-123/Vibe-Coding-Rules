@@ -5,15 +5,15 @@
 > [!IMPORTANT]
 >
 > 一套用于规范化 AI 辅助开发的个人跨 Agent 工程标准。把它作为 GitHub Template 使用，可以让
-> 每个新项目从同一套边界、需求检查点、交付流程和证据规则开始，并在 `AGENTS.md` 中写入项目
-> 真实的当前架构。
+> 每个新项目从同一套边界、需求检查点、交付流程和证据规则开始，并在 `AGENTS.md` 与
+> `ARCHITECTURE.md` 中记录项目真实的当前事实。
 >
-> **2026-08-07 更新：降低长时间任务的目标偏移**
+> **2026-08-08 更新：拆分稳定规则、架构和活动任务**
 >
 > 实践中发现，长时间任务在需求新增或变化、上下文压缩以及持续新增文件时，容易逐渐脱离原始
-> 目标。本次更新重点减轻 `AGENTS.md` 的职责：它只保留稳定的项目指南和当前架构，实时需求、
-> 批准修订版和切片进度转移到版本化任务契约与检查点。新增文件范围校验和恢复检查会在需求或
-> 契约不一致时停止当前实现，确认最新契约后才能继续。
+> 目标。现在 `AGENTS.md` 只保留稳定规则、权限、路由和停止条件；`ARCHITECTURE.md` 保存已验证
+> 的当前事实；`TASK.md` 保存活动的已批准契约和恢复检查点。revision 检查会在任务与最新需求
+> 不一致时停止实现。这是持久协议，不是平台 Harness；客户端仍需在规定检查点重新读取来源。
 
 这套规范采用自适应原则：小任务保持轻量；只有复杂度和长期价值确有依据时，才增加持久规格、
 模块指南、脚本或平台门禁。
@@ -23,25 +23,31 @@
 ```text
 新仓库
   -> 初始需求分级 -> 确认范围
-  -> 检查真实代码并初始化项目指南
-  -> 在 AGENTS.md 中维护当前架构
+  -> 检查真实代码并初始化 ARCHITECTURE.md
+  -> 在 AGENTS.md 中维护稳定路由和安全规则
 
 实质修改
   -> 定义需求 -> 一次确认
+  -> 将已批准的 L1/L2 契约写入 TASK.md
+  -> 每个切片或恢复前读取 TASK.md + ARCHITECTURE.md
   -> 交付有边界的切片 -> 验证 -> 审查完整 Diff
-  -> 分别决定是否更新 Agent 指南与 README
+  -> 分别决定是否更新 Guide、Architecture 和 README
   -> 只有明确授权后才发布
 ```
 
-`AGENTS.md` 是持久规则权威和当前运行地图。可复用流程位于 `.agents/skills/`，采用渐进式披露：
-先根据 `name` 和 `description` 路由，只在命中后加载所选英文 `SKILL.md` 正文。确定性规则包
-检查位于 `scripts/`。
+`AGENTS.md` 是稳定权威规则；`ARCHITECTURE.md` 是已验证的当前事实地图；`TASK.md` 是当前
+L1/L2 契约和恢复检查点。可复用流程位于 `.agents/skills/`，采用渐进式披露：先根据 `name`
+和 `description` 路由，只在命中后加载所选英文 `SKILL.md` 正文。确定性规则包检查位于 `scripts/`。
 
 ## 仓库地图
 
 ```text
-AGENTS.md             英文跨 Agent 权威和当前模板地图
+AGENTS.md             英文稳定跨 Agent 权威规则
 AGENTS.zh-CN.md       面向人的中文翻译
+ARCHITECTURE.md       已验证的当前架构和仓库地图
+ARCHITECTURE.zh-CN.md 中文架构翻译
+TASK.md               当前 L1/L2 契约和恢复检查点
+TASK.zh-CN.md         中文任务翻译
 CLAUDE.md             Claude Code 对 AGENTS.md 的轻量导入
 README.md             英文使用指南和设计依据
 README.zh-CN.md       中文使用指南
@@ -72,11 +78,11 @@ GitHub Template 是创建时的快照；模板后续更新不会自动修改已�
 
 ```text
 阅读 AGENTS.md。先对我的初始需求分级并定义范围，提交目标、用户或干系人、MVP、非目标、
-预计文件范围、验收标准、假设、验证方式和风险，等待我确认。确认后，检查真实仓库并执行
-bootstrap-repository 工作流。保留核心工程契约和仓库 Skills，删除仅供模板使用的文字，用经过
-验证的当前产品定位、高层架构和主要流程、目录职责、标准命令、边界、敏感运行事实和验证方式
-替换模板地图。没有内容或未经验证的章节直接省略。第一个垂直切片宣布完成前，再次检查并同步
-指南。
+预计文件范围、验收标准、假设、验证方式和风险，等待我确认。确认后，将已批准契约写入 TASK.md，
+再检查真实仓库并执行 bootstrap-repository 工作流。保留核心工程契约和仓库 Skills，删除仅供模板
+使用的文字，用经过验证的当前产品定位、高层架构和主要流程、目录职责、标准命令、边界、敏感
+运行事实和验证方式替换 ARCHITECTURE.md。让 AGENTS.md 只保留稳定规则。没有内容或未经验证的
+章节直接省略。第一个垂直切片宣布完成前，再次检查并同步 Architecture。
 ```
 
 Codex 可以原生调用 `$define-requirement` 和 `$bootstrap-repository`。客户端不能发现仓库 Skill
@@ -90,8 +96,8 @@ Codex 可以原生调用 `$define-requirement` 和 `$bootstrap-repository`。客
 | 等级 | 典型工作 | 所需产物 |
 | --- | --- | --- |
 | L0 — 无需需求审批 | 查询、只读审查、不要求修复的诊断、纯机械式小修复，或目标明确且不跨越高影响边界的局部低风险行为修复 | 不生成 PRD；直接遵循核心契约，行为修复可使用 `$implement-change` |
-| L1 — 变更契约 | 普通功能、重构、多文件修复、常规 patch/minor 依赖升级、行为不变的 lockfile 维护或其他实质修改 | 对话内简明契约和一次用户确认；依赖工作仍需风险分级验证 |
-| L2 — 持久规格 | 跨服务或跨会话工作；API 或 Schema 变化；新增/删除生产依赖；major/核心运行时升级；影响安全、许可证、成本、兼容性或迁移的依赖变化；权限、破坏性或高成本变化 | 复用已有 Issue/规格/设计；没有时，只有路径和范围获批后才创建 |
+| L1 — 变更契约 | 普通功能、重构、多文件修复、常规 patch/minor 依赖升级、行为不变的 lockfile 维护或其他实质修改 | 对话中形成完整契约，批准后写入准确的 `TASK.md` 引用；依赖工作仍需风险分级验证 |
+| L2 — 持久规格 | 跨服务或跨会话工作；API 或 Schema 变化；新增/删除生产依赖；major/核心运行时升级；影响安全、许可证、成本、兼容性或迁移的依赖变化；权限、破坏性或高成本变化 | 持久化已批准的 Task 契约；Issue/规格/设计作为外部证据，需要时只有路径和范围获批后才创建 |
 
 每个 L1 或 L2 契约都包含目标、用户或干系人、MVP、非目标、预计范围、可观察验收标准、风险、
 假设和验证方式。只有范围或重大风险变化时才再次确认。
@@ -154,7 +160,32 @@ Skills 是路由，不是必须逐项执行的检查表。任务只加载并遵�
 ```
 
 当前契约只设置一次批准检查点。除非范围、用户可见行为、公共契约、成本、安全或重大风险发生
-变化，否则 Agent 不会在 Skill 之间重复请求确认。
+变化，否则 Agent 不会在 Skill 之间重复请求确认。L1/L2 契约批准后写入准确的 `CONTRACT_REF`
+Task，每个切片只更新恢复检查点。最终证据形成后将 Task 标记完成，再恢复为 `IDLE`；长期历史
+保留在 PR、报告或跟踪器中。
+
+### 案例三点一：上下文压缩后的恢复
+
+```text
+恢复会话或不确定连续性
+  -> 读取 AGENTS.md
+  -> 读取准确的 CONTRACT_REF 和 ARCHITECTURE_REF
+  -> 读取最新检查点和 Git 状态/Diff
+  -> 比较 revision、批准状态、范围和当前请求
+  -> 全部一致才继续；否则 BLOCKED -> $define-requirement
+```
+
+不得凭记忆重建缺失目标，也不得从新增文件猜测任务。
+
+### 案例三点二：实现期间需求变化
+
+```text
+新增行为、范围、验收、成本、安全或重大风险要求
+  -> 停止当前切片
+  -> 将 Task 标为 BLOCKED 并报告差异
+  -> $define-requirement -> 新完整 revision -> 明确批准
+  -> 更新 Task，再通过 $deliver-change 继续
+```
 
 ### 案例四：处理高影响修改
 
@@ -203,9 +234,9 @@ Skill 的“通信”是结构化交接，不是文件之间进行隐式对话�
 | `REMAINING_RISK` | 当前阶段结束后的已知剩余风险 |
 | `NEXT_ROUTE` | 下一个 Skill 或直接完成路径 |
 
-对正在进行的 L1 或 L2 工作，交接还要携带 `CONTRACT_REF` 和 `CONTRACT_REVISION`。批准属于
-该修订版，而不是笼统的需求主题。完整契约保留在所属对话、Issue、PR、规格、设计或跟踪器中，
-不在每次交接里重复复制。
+对正在进行的 L1 或 L2 工作，交接还要携带 `CONTRACT_REF`、`CONTRACT_REVISION` 和
+`ARCHITECTURE_REF`。批准属于该修订版，而不是笼统的需求主题。完整契约保留在准确的 Task
+文件中；Issue、PR、规格、设计或跟踪器保存外部证据和历史，不重复活动状态。
 
 一个局部修复的交接示例：
 
@@ -224,19 +255,20 @@ NEXT_ROUTE: $sync-project-guide
 
 ## 长时间任务如何保持对齐
 
-`AGENTS.md` 是稳定的项目指南，不是当前功能需求池或任务日志。短期 L1 修改可以把版本化契约
-保留在对话中；跨会话或 L2 修改复用一份长期 Issue、PR、规格、设计或跟踪器。检查点只记录
-契约引用和修订版、当前切片、允许范围、依赖、状态、验收证据、阻塞项和一个下一动作。
+`AGENTS.md` 是稳定的项目指南，不是当前功能需求池或任务日志。每个已批准的 L1/L2 交付都使用
+一份准确 Task，默认是根级 `TASK.md`。它保存完整契约和最新检查点：当前切片、允许范围、依赖、
+状态、验收证据、阻塞项和一个下一动作。Issue、PR、规格、设计或跟踪器可以保存历史，但不能在
+执行期间替代本地 Task。
 
 当用户新增需求，或改变行为、范围、验收、成本、安全或重大风险时，当前批准立即失效。正在
 进行的实现停止，报告差异，并路由到 `$define-requirement` 生成下一份完整修订版。不改变契约
 的澄清无需重新批准。
 
 创建新文件前，必须把它映射到已批准的组件范围和当前验收标准或有边界的切片。普通实现文件
-不写入 `AGENTS.md`；只有模块、入口、归属、命令、接口、数据或风险边界等长期事实发生变化时，
-才更新项目指南。上下文压缩或会话恢复后，Agent 重新读取规则、当前契约、最新检查点和 Git
-状态。必要来源不可用，或修订版与范围不再一致时，停止并返回 `$define-requirement`，不得凭
-记忆重建需求。
+不写入 `AGENTS.md` 或 `ARCHITECTURE.md`；只有当前长期事实发生变化时才更新 Architecture。
+上下文压缩或会话恢复后，Agent 重新读取 `AGENTS.md`、准确 Task、准确 Architecture 引用和
+Git 状态。必要来源不可用，或修订版与范围不再一致时，停止并返回 `$define-requirement`，不得
+凭记忆重建需求。
 
 ## 当前工作流保证
 
@@ -271,13 +303,14 @@ NEXT_ROUTE: $sync-project-guide
 代码改变目录或归属、服务拓扑、主要流程或入口、依赖方向、公共协议、兼容或安全边界、标准
 命令、配置来源或优先级、重要默认值、数据或存储归属、Schema 或迁移责任、仓库工作流、
 Agent 或 Skill 路由、关键质量门、生成代码归属、许可证或分发边界，或 Agent 修改前必须知道
-的运行事实时，必须在同一修改中更新所有受影响的所属 `AGENTS.md`；仓库级事实还要同步根指南。
+的运行事实时，必须在同一修改中更新所有受影响的 `ARCHITECTURE.md`；稳定规则变化才更新
+所属 `AGENTS.md`。
 
-内部重构或小修复没有改变这些事实时，`$sync-project-guide` 返回带理由的
-`GUIDE_NO_UPDATE`，并为 README 单独决策。授权范围内完成修改后输出 `GUIDE_UPDATED` /
-`README_UPDATED`；只读检查或超出授权范围但发现需要更新时输出 `GUIDE_UPDATE_REQUIRED` /
-`README_UPDATE_REQUIRED`；无需变化时输出 `GUIDE_NO_UPDATE` / `README_NO_UPDATE`。同一修改
-可以影响两类文件。只有长期细节无法再放入导航指南时才建立更深的架构文档。
+内部重构或小修复没有改变这些事实时，`$sync-project-guide` 分别返回
+`GUIDE_NO_UPDATE`、`ARCHITECTURE_NO_UPDATE` 和 README 决策。授权范围内完成修改后输出相应的
+`*_UPDATED`；只读检查或超出授权范围但发现需要更新时输出相应的 `*_UPDATE_REQUIRED`；无需变化
+时输出相应的 `*_NO_UPDATE`。Task 进度不是 Guide 或 Architecture 更新。只有长期细节无法再
+放入当前地图时才建立更深的架构文档。
 
 ## 按证据扩展
 
@@ -343,6 +376,9 @@ python3 scripts/validate-rules.py
   政策。
 - [OpenGUI](https://github.com/Core-Mate/OpenGUI) 提供简洁、项目专属的架构和运行事实地图参考；
   [DeerFlow](https://github.com/bytedance/deer-flow) 提供根级/模块级分层和确定性边界检查参考。
+- [AI Agents in Depth](https://github.com/bojieli/ai-agent-book/tree/060c42d5373a6b281771acbe3d11d48e76ff6978)
+  的 Hermes 实验提供任务契约、验证要求和明确停止条件的参考；本项目只独立吸收方法，不复制
+  Hermes 的任务文件或报告内容。
 - 腾讯技术工程介绍的[端到端 Skill 工作流](https://mp.weixin.qq.com/s/mGGIbFyF4U1PrBJVdfgcvg)
   用于提炼逐步收敛、检查点、失败分类、证据链和按需跨会话状态。
 - 社区项目 [obra/superpowers](https://github.com/obra/superpowers)、

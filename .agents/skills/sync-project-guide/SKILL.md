@@ -1,12 +1,13 @@
 ---
 name: "sync-project-guide"
-description: "Use to check or synchronize Agent guidance and README content when durable repository facts or user-facing behavior may have changed, including the final stage of approved delivery or bootstrap. Do not use to edit in check-only mode, or for temporary status, changelogs, future plans, or changes that leave those facts unchanged."
+description: "Use when: checking or synchronizing AGENTS.md, ARCHITECTURE.md, or README for changed stable rules, durable facts, or user-facing behavior, including after delivery or bootstrap. Do not use when: handling temporary status, changelogs, future plans, or unchanged surfaces."
 ---
 
 # Sync Project Guide
 
-Keep `AGENTS.md` aligned with how the repository works now without turning it
-into a changelog, backlog, or copy of implementation detail.
+Keep stable `AGENTS.md` rules, verified `ARCHITECTURE.md` facts, and user-facing
+README content aligned without turning any of them into a changelog, backlog,
+or implementation dump.
 
 ## Workflow
 
@@ -15,12 +16,13 @@ into a changelog, backlog, or copy of implementation detail.
    - `SYNC_AUTHORIZED`: an explicit update request or approved delivery/bootstrap
      contract authorizes only the named or plan-scoped guide and README files
    Then read Git status, the staged Diff, the unstaged Diff, the in-scope
-   untracked files, the root guide, and every closest guide governing a changed
-   area. Use source and executable tests for current behavior and an approved
-   specification for intended behavior; report material drift.
+   untracked files, the root and closest guides, the current Architecture, and
+   the exact Task only when the active workflow requires it. Use source and
+   executable tests for current behavior and an approved specification or Task
+   for intended behavior; report material drift.
 2. For each candidate fact, ask whether the next Agent must know it before safely
-   editing the affected area. If not, it does not belong in `AGENTS.md`. Compare
-   qualifying changes against these durable facts:
+   editing the affected area. If not, it does not belong in `AGENTS.md` or
+   `ARCHITECTURE.md`. Compare qualifying changes against these durable facts:
    - top-level layout, module ownership, service topology, or primary entry points
    - main request, data, event, or agent execution flow
    - dependency direction, public contracts, protocols, or compatibility rules
@@ -31,23 +33,26 @@ into a changelog, backlog, or copy of implementation detail.
    - security boundaries, sensitive areas, generated-code ownership, or runtime
      behavior an agent must know before editing
    - license or distribution boundaries
-3. Make two independent decisions; one change can require both surfaces:
-   - no relevant change -> `GUIDE_NO_UPDATE` or `README_NO_UPDATE`
-   - change found but editing is check-only or outside the authorized file scope
-     -> `GUIDE_UPDATE_REQUIRED` or `README_UPDATE_REQUIRED`
-   - change found and its files are authorized -> synchronize, then report
-     `GUIDE_UPDATED` or `README_UPDATED`
-4. For an authorized guide update, edit each closest guide that owns a changed
-   fact. Also update the root guide when repository topology, cross-module flow,
-   workflow, routing, or another repository-wide fact changes. Replace stale
-   statements and record verified current behavior. Add a module guide only
-   when a subtree has genuinely distinct commands, technology, architecture,
-   ownership, or risk.
+3. Make three independent decisions; one change can require several surfaces:
+   - no relevant change -> the applicable `*_NO_UPDATE` result
+   - change found but editing is check-only or outside authorized scope -> the
+     applicable `*_UPDATE_REQUIRED` result
+   - change found and its files are authorized -> synchronize, then report the
+     applicable `*_UPDATED` result
+4. For an authorized stable-rule update, edit each closest `AGENTS.md` that
+   owns the rule. For an authorized fact update, edit `ARCHITECTURE.md` or the
+   closest justified architecture document. Update the root files for
+   repository-wide topology, flow, workflow, routing, or quality facts. Replace
+   stale statements and record verified current behavior. Add a module guide or
+   architecture document only when a subtree has genuinely distinct commands,
+   technology, ownership, architecture, or risk.
 5. Synchronize every authorized retained human translation without changing the
    English authority. Keep `CLAUDE.md` as the exact thin import. Handle an
    authorized user-facing README update independently of the guide decision.
-6. Report pre-existing or out-of-scope drift without repairing it. Never use a
-   current sync task as authority for unrelated documentation cleanup.
+6. Do not update `TASK.md` in this Skill for ordinary progress; the active
+   delivery workflow owns Task checkpoints. Report pre-existing or out-of-scope
+   drift without repairing it. Never use a current sync task as authority for
+   unrelated documentation cleanup.
 7. Verify every mentioned path, entry point, and command against the repository.
    Inspect the guide Diff for stale claims, duplication, excessive detail, and
    conflicts with nearer rules.
@@ -56,7 +61,7 @@ into a changelog, backlog, or copy of implementation detail.
 
 - Do not update a guide merely because files changed.
 - Ordinary file changes, internal implementation details, and temporary progress
-  are not durable facts by themselves.
+  are not durable facts by themselves. Active task state belongs in `TASK.md`.
 - A request to check, review, or report is not edit authorization. Do not modify
   a file excluded by the approved scope even when it needs an update.
 - Do not add implementation trivia, timestamps, commit SHAs, temporary progress,
@@ -70,7 +75,9 @@ into a changelog, backlog, or copy of implementation detail.
 ## Completion Evidence
 
 At handoff or completion, report the root handoff envelope without inventing a
-combined sync status. Put the independent `GUIDE_*` and `README_*` decisions in
-`STATUS`; identify the durable and user-facing facts considered, list authorized
-guide, translation, and README files changed, identify required but unauthorized
-updates, cite repository evidence, and note any remaining uncertainty.
+combined sync status. Put the independent `GUIDE_*`, `ARCHITECTURE_*`, and
+`README_*` decisions in `STATUS`; identify the stable, durable, and user-facing
+facts considered, list authorized guide, architecture, translation, and README
+files changed, identify required but unauthorized updates, cite repository
+evidence, and note remaining uncertainty. Include `ARCHITECTURE_REF` when a
+fact-sync decision is in scope.

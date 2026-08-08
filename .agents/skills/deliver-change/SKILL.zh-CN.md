@@ -3,17 +3,17 @@
 > 本文件是 `SKILL.md` 的人类可读中文译文。英文 `SKILL.md` 是 Agent 发现、路由和执行的唯一
 > 权威；本译文不得替代英文正文进入 Skill 路由。
 
-把一个已批准的变更契约转化为最小且经过验证的垂直切片。本 Skill 负责检查点和集成证据；
+把一个已批准的变更契约转化为最小且经过验证的垂直切片。本 Skill 负责 Task 检查点和集成证据；
 编码阶段遵循 `$implement-change`。
 
 ## 工作流
 
-1. 阅读根级和适用的局部 `AGENTS.md`、已批准变更契约或规格、Git 状态、所属实现、契约、测试
-   和相关文档。保护无关工作。上下文压缩、会话恢复或连续性不确定后，重新读取当前契约、
-   最新检查点和 Git 状态。
-2. 检查契约是否包含目标、用户或干系人、MVP、非目标、预计范围、验收标准、风险、
-   `CONTRACT_REF` 和 `CONTRACT_REVISION`，并确认批准适用于该修订版。缺少批准、检查点指向
-   其他修订版，或仍有实质决定未解决时，停止并使用 `$define-requirement`，或读取
+1. 阅读根级和适用的局部 `AGENTS.md`、`CONTRACT_REF` 指向的准确 Task、其
+   `ARCHITECTURE_REF`、Git 状态、所属实现、契约、测试和相关文档。保护无关工作。上下文压缩、
+   会话恢复或连续性不确定后，重新读取准确 Task、Architecture、最新检查点和 Git 状态。
+2. 检查 Task 是否包含目标、用户或干系人、MVP、非目标、预计范围、验收标准、风险、
+   `CONTRACT_REF`、`CONTRACT_REVISION`、与其相等的 `APPROVED_REVISION`、`ARCHITECTURE_REF`，
+   并确认已批准且批准适用于该修订版。Task 缺失、批准缺失、检查点指向其他修订版，或仍有实质决定未解决时，停止并使用 `$define-requirement`，或读取
    `.agents/skills/define-requirement/SKILL.md`。
 3. 划分 L2 修改前，确认公共接口和数据影响、权限和安全边界、兼容性、迁移和发布，以及回滚
    或恢复已经解决或明确不适用。仍有实质事项未解决时返回 `$define-requirement`。
@@ -22,9 +22,9 @@
    推进，用实际实现和证据替换计划中的组件和检查。
 5. 每个切片使用 `$implement-change`，或读取 `.agents/skills/implement-change/SKILL.md`。在检查点
    把切片、当前用户请求和 Git Diff 与已批准契约修订版比较，确认没有漂移；范围未变化时不得
-   重复询问。实质需求差异会阻塞当前切片，并路由到 `$define-requirement` 生成修订后的完整
-   契约。进入下一个切片前集成范围内结果并保存证据。把切片证据标记为仍然有效、因集成失效，
-   或已被更广检查替代；不得复用失效证据。
+   重复询问。实质需求差异会阻塞当前切片。将准确 Task 设为 `STATUS: BLOCKED`，保留旧的已批准
+   契约，再进入 `$define-requirement` 生成修订后的完整契约。进入下一个切片前集成范围内结果并保存证据。在 Task 检查点中把切片证据标记为仍然
+   有效、因集成失效，或已被更广检查替代；不得复用失效证据。
 6. 按风险验证集成后的修改。复用仍有效的切片证据，只重新运行因集成失效或仓库整体门禁要求
    的检查：
    - 用每项验收标准对比可观察行为
@@ -46,17 +46,19 @@
      停止等待明确的契约或风险决定；修复后重新运行受影响的检查。
    - 没有独立审查能力时，使用干净上下文自审，并将独立证据标记为 `UNVERIFIED`。
 10. 使用 `$sync-project-guide`，或读取 `.agents/skills/sync-project-guide/SKILL.md`。根据持久事实和
-   用户可见事实，分别给出明确的 Guide 与 README 更新决定。
-11. 使用根级交接格式如实报告 `DELIVERED`、`PARTIAL` 或 `BLOCKED`。包含最终的“验收标准 →
+   用户可见事实，分别给出明确的 Guide、Architecture 与 README 更新决定。
+11. 报告完成前，将最终证据映射到每个验收编号，将 Task 设为 `COMPLETE`，记录最终交接，再在
+    证据保存后将 Task 及其中文翻译恢复为 `IDLE`。使用根级交接格式如实报告 `DELIVERED`、`PARTIAL`
+    或 `BLOCKED`。包含最终的“验收标准 →
     组件 → 证据”追踪、文件、验证结果、指南决定、发现、未验证区域、剩余风险和准确下一路由。
     除非用户另行授权准确的外部 Git 动作，否则不得发布。
 
 ## 任务状态
 
-只有复杂或跨会话工作才使用结构化任务状态。优先复用现有 Issue、PR、规格或跟踪器。目标和
-非目标只保留在已批准契约中。检查点只包含标识、`CONTRACT_REF`、`CONTRACT_REVISION`、当前
-切片、允许范围、依赖、状态、验收证据、阻塞项和一个下一动作；不得在多个 Markdown 文件重复
-同一状态。
+每个 L1/L2 交付都使用准确的已批准 Task。目标和非目标保留在其契约中。检查点只包含标识、
+`CONTRACT_REF`、`CONTRACT_REVISION`、当前切片、允许范围、依赖、状态、验收证据、阻塞项和一个
+下一动作；不得在其他 Markdown 文件重复同一状态。Issue、PR、规格或跟踪器是外部证据引用，
+不是创建第二个本地 Task 的理由。
 
 ## 边界
 
@@ -69,5 +71,5 @@
 
 使用根级交接格式，`STATUS` 为 `DELIVERED`、`PARTIAL` 或 `BLOCKED`；同时报告最终的“需求 →
 组件 → 证据”追踪、修改文件、最新检查、最终审查发现、Guide 和 README 同步决定、假设、未
-验证区域、剩余风险、独立审查门及其发现、`CONTRACT_REF`、`CONTRACT_REVISION`，以及由重复
-证据支持的可复用规则。
+验证区域、剩余风险、独立审查门及其发现、`CONTRACT_REF`、`CONTRACT_REVISION`、
+`ARCHITECTURE_REF`，以及由重复证据支持的可复用规则。

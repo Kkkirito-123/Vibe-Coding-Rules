@@ -1,6 +1,6 @@
 ---
 name: "define-requirement"
-description: "Use before implementing an unapproved or ambiguous feature, refactor, multi-file change, dependency or schema change, destructive action, or other high-impact work that needs a bounded contract and approval. Do not use for read-only work, diagnosis without implementation, an exact localized low-risk fix, or work with an approved change contract."
+description: "Use when: an unapproved or ambiguous feature, refactor, multi-file, dependency/schema, destructive, high-impact, or material contract change needs bounded approval. Do not use when: work is read-only, diagnosis-only, an exact localized low-risk fix, or within an unchanged approved contract."
 ---
 
 # Define Requirement
@@ -69,8 +69,8 @@ whose relevant facts are already clear.
    approved contract, report only the material delta, preserve unchanged facts,
    increment `CONTRACT_REVISION`, and return approval to `pending`.
 4. Produce the change contract:
-   - `CONTRACT_REF`: the current conversation for short L1 work, or the existing
-     Issue, PR, specification, design, or tracker for durable work
+   - `CONTRACT_REF`: `TASK.md` by default for L1/L2 work, or an exact approved
+     alternate Task path supplied by the caller; never infer it by scanning
    - `CONTRACT_REVISION`: start at `1` and increment for every material contract
      change; never reuse approval from an earlier revision
    - goal
@@ -84,18 +84,21 @@ whose relevant facts are already clear.
    - assumptions, open decisions, and validation approach
 5. Decide the artifact:
    - L0: no requirement artifact
-   - L1: conversation contract unless the repository already has an approved
-     source of truth that must be updated
-   - L2: propose the existing Issue, specification, design, or tracker to update;
-     if none exists, propose a path and contents, then wait for approval before
-     creating it
+   - L1/L2 implementation: present the contract in the conversation, then after
+     explicit approval persist it in the exact `CONTRACT_REF` Task and its
+     Chinese translation. The Task is the current execution source; an Issue,
+     PR, specification, or tracker may remain an external evidence reference.
+   - L2 requirements-only work: create a durable artifact only when that artifact
+     is explicitly within the approved scope.
 6. Present the latest complete contract as `READY_FOR_APPROVAL`, or report
    `NEEDS_INPUT` with only the blocking decisions. Approval applies only to that
    latest complete revision: an ambiguous acknowledgement or permission to keep
    inspecting is not approval. Record approval against `CONTRACT_REVISION`; do
    not start implementation until the user explicitly confirms that revision.
-7. After approval, persist an L2 specification only when that artifact was part
-   of the approved scope. If the user asked only for requirements or a PRD,
+7. After explicit approval, write the Task control block with
+   `STATUS: ACTIVE`, `APPROVAL: confirmed`, and equal `CONTRACT_REVISION` and
+   `APPROVED_REVISION` values before implementation. Keep the Chinese Task
+   translation synchronized. If the user asked only for requirements or a PRD,
    report the artifact and stop. Otherwise route the approved objective without
    widening it:
    - first template bootstrap -> `$bootstrap-repository`
@@ -123,7 +126,8 @@ universal filename.
 - Do not infer implementation authorization from approval to write a
   requirements-only artifact.
 - Do not create empty PRDs, `TECH_SPEC.md`, `subtasks.json`, timelines, or
-  documentation trees for possible future use.
+  documentation trees for possible future use. Do not create a second Task file
+  when the exact approved `CONTRACT_REF` already exists.
 - A user request to implement is not approval of choices that have not yet been
   exposed when repository rules require a plan checkpoint.
 
@@ -133,6 +137,6 @@ At handoff or completion, report the root handoff envelope. Use `ROUTE_L0`,
 `READY_FOR_APPROVAL`, or `NEEDS_INPUT` as `STATUS`; record whether approval is
 `not-required`, `pending`, or `confirmed`; include the classification, contract
 or blocking decisions, any material unknown records and their final states,
-sources inspected, assumptions, proposed durable artifact if any, and the exact
-`NEXT_ROUTE`. For L1 or L2, also include `CONTRACT_REF` and
-`CONTRACT_REVISION`.
+sources inspected, assumptions, Task persistence decision, and the exact
+`NEXT_ROUTE`. For L1/L2 also include `CONTRACT_REF`, `CONTRACT_REVISION`, and
+`ARCHITECTURE_REF` when architecture facts are in scope.

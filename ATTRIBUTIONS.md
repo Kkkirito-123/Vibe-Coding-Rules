@@ -103,6 +103,16 @@ respective owners.
 
 ## Agent-workflow references / Agent 工作流参考
 
+### AI Agents in Depth and Hermes experiment
+
+- Source: [AI Agents in Depth at `060c42d5373a6b281771acbe3d11d48e76ff6978`](https://github.com/bojieli/ai-agent-book/tree/060c42d5373a6b281771acbe3d11d48e76ff6978), especially the
+  [Hermes self-evolution task](https://github.com/bojieli/ai-agent-book/blob/060c42d5373a6b281771acbe3d11d48e76ff6978/chapter8/hermes-self-evolution/task.md).
+- Use: task contracts, exact verification requirements, evidence reporting, and
+  explicit completion or blocker conditions.
+- License: [Apache-2.0](https://github.com/bojieli/ai-agent-book/blob/060c42d5373a6b281771acbe3d11d48e76ff6978/LICENSE).
+- Status: design reference only; this repository independently rewrites the
+  method and includes no Hermes task or report text.
+
 ### OpenGUI
 
 - Source: [Core-Mate/OpenGUI](https://github.com/Core-Mate/OpenGUI/tree/7cf28b90866459e74300869766896f953761dd60).
