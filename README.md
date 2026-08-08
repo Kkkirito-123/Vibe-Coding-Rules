@@ -6,18 +6,18 @@
 > A personal, cross-agent engineering standard for disciplined AI-assisted
 > development. Use it as a GitHub template so every new project begins with the
 > same boundaries, requirement checkpoints, delivery workflow, evidence rules,
-> and an `AGENTS.md` rewritten with the project's real current architecture.
+> and an `AGENTS.md` plus `ARCHITECTURE.md` grounded in the project's real facts.
 >
-> **2026-08-07 update: reducing goal drift in long-running work**
+> **2026-08-08 update: separating stable rules, architecture, and active tasks**
 >
 > In practice, long-running tasks can drift when requirements are added or
-> changed, context is reduced, or new files accumulate. This update reduces the
-> responsibility of `AGENTS.md`: it keeps only stable project guidance and the
-> current architecture, while active requirements, approval revisions, and slice
-> progress move to versioned task contracts and checkpoints. New-file scope
-> checks and recovery checks stop implementation when the requirement or
-> contract no longer agrees, so the latest contract must be confirmed before
-> work continues.
+> changed, context is reduced, or new files accumulate. `AGENTS.md` now keeps
+> stable rules, permissions, routing, and stop conditions; `ARCHITECTURE.md`
+> keeps verified current facts; and `TASK.md` keeps the active approved contract
+> and recovery checkpoint. Revision checks stop implementation when the task no
+> longer agrees with the latest request. This is a durable protocol, not a
+> platform Harness: clients still need to reread the sources at the defined
+> checkpoints.
 
 The standard is intentionally adaptive: small work stays small; complex work
 earns durable specifications, deeper guides, scripts, or platform gates only
@@ -28,26 +28,33 @@ when evidence justifies them.
 ```text
 new repository
   -> classify the initial requirement -> approve the scope
-  -> inspect real code and bootstrap the project guide
-  -> keep current architecture in AGENTS.md
+  -> inspect real code and bootstrap ARCHITECTURE.md
+  -> keep stable routing and safety rules in AGENTS.md
 
 substantive change
   -> define requirement -> approve once
+  -> write approved L1/L2 contract to TASK.md
+  -> read TASK.md + ARCHITECTURE.md before each slice or resume
   -> deliver bounded slices -> validate -> review the full Diff
-  -> separate GUIDE and README update decisions
+  -> separate GUIDE, ARCHITECTURE, and README decisions
   -> publish only after explicit authorization
 ```
 
-`AGENTS.md` is the persistent authority and current operating map. Reusable
-procedures live in `.agents/skills/` and use progressive disclosure: routing
-starts from `name` and `description`, and only the selected English `SKILL.md`
-body loads when needed. Deterministic package checks live in `scripts/`.
+`AGENTS.md` is the stable authority. `ARCHITECTURE.md` is the verified current
+fact map. `TASK.md` is the current L1/L2 contract and recovery checkpoint.
+Reusable procedures live in `.agents/skills/` and use progressive disclosure:
+routing starts from `name` and `description`, and only the selected English
+`SKILL.md` body loads when needed. Deterministic package checks live in `scripts/`.
 
 ## Repository Map
 
 ```text
-AGENTS.md             English cross-agent authority and current template map
+AGENTS.md             English stable cross-agent authority
 AGENTS.zh-CN.md       Human-facing Chinese translation
+ARCHITECTURE.md       Verified current architecture and repository map
+ARCHITECTURE.zh-CN.md Chinese architecture translation
+TASK.md               Current L1/L2 contract and recovery checkpoint
+TASK.zh-CN.md         Chinese task translation
 CLAUDE.md             Thin Claude Code import of AGENTS.md
 README.md             English adoption guide and design rationale
 README.zh-CN.md       Chinese adoption guide
@@ -84,13 +91,14 @@ Give the coding agent this instruction before substantive work:
 Read AGENTS.md. Classify and define my initial requirement, then present the
 goal, users or stakeholders, MVP, non-goals, expected file scope, acceptance
 criteria, assumptions, validation approach, and risks for approval. After I
-approve, inspect the real repository and run the bootstrap-repository workflow.
-Preserve the core engineering contract and repository Skills, remove
-template-only text, and replace the template map with verified current product
-positioning, architecture and main flow, directory responsibilities, canonical
-commands, boundaries, sensitive runtime facts, and validation. Omit empty or
-unverified sections. Recheck and synchronize the guide before the first vertical
-slice is declared complete.
+approve, write the approved contract to TASK.md and run the
+bootstrap-repository workflow. Preserve the core engineering contract and
+repository Skills, remove template-only text, and replace ARCHITECTURE.md with
+verified current product positioning, architecture and main flow, directory
+responsibilities, canonical commands, boundaries, sensitive runtime facts, and
+validation. Keep AGENTS.md limited to stable rules. Omit empty or unverified
+sections. Recheck and synchronize Architecture before the first vertical slice
+is declared complete.
 ```
 
 Codex can invoke `$define-requirement` and `$bootstrap-repository` natively. A
@@ -105,8 +113,8 @@ PRDs are not generated automatically for every request.
 | Level | Typical work | Required artifact |
 | --- | --- | --- |
 | L0 — no requirement approval | Query, read-only review, diagnosis without a fix, trivial mechanical repair, or a localized low-risk behavior fix with a clear target that crosses no high-impact boundary | No PRD; use the core contract directly or `$implement-change` for the behavior fix |
-| L1 — change contract | Normal feature, refactor, multi-file fix, routine patch/minor dependency update, behavior-neutral lockfile maintenance, or other substantive change | Concise in-conversation contract and one approval; dependency work still receives risk-based validation |
-| L2 — durable specification | Cross-service or multi-session work; API or schema change; production dependency add/remove; major/core-runtime upgrade; dependency change affecting security, license, cost, compatibility, or migration; permission, destructive, or high-cost change | Reuse an existing Issue/spec/design, or create one only after its path and scope are approved |
+| L1 — change contract | Normal feature, refactor, multi-file fix, routine patch/minor dependency update, behavior-neutral lockfile maintenance, or other substantive change | Complete contract in conversation, then persist the approved revision in the exact `TASK.md` reference; dependency work still receives risk-based validation |
+| L2 — durable specification | Cross-service or multi-session work; API or schema change; production dependency add/remove; major/core-runtime upgrade; dependency change affecting security, license, cost, compatibility, or migration; permission, destructive, or high-cost change | Persist the approved Task contract and reuse an existing Issue/spec/design as external evidence, or create one only after its path and scope are approved |
 
 Every L1 or L2 contract covers the goal, users or stakeholders, MVP, non-goals,
 expected scope, observable acceptance criteria, risks, assumptions, and
@@ -172,6 +180,34 @@ into `$deliver-change`.
   -> final delivery report
 ```
 
+For this L1/L2 route, the approved contract is written to the exact
+`CONTRACT_REF` Task before coding. Each slice updates only the recovery
+checkpoint. After a final evidence report, the Task is marked complete and
+restored to `IDLE`; the PR, report, or tracker retains the long-term history.
+
+### Case 3a: Resume After Context Reduction
+
+```text
+resume or uncertain continuity
+  -> read AGENTS.md
+  -> read exact CONTRACT_REF and ARCHITECTURE_REF
+  -> read latest checkpoint and Git status/Diff
+  -> compare revision, approval, scope, and current request
+  -> continue only if all agree; otherwise BLOCKED -> $define-requirement
+```
+
+The Agent must not reconstruct a missing goal from memory or from new files.
+
+### Case 3b: Requirement Changes During Implementation
+
+```text
+new behavior, scope, acceptance, cost, security, or material-risk request
+  -> stop the current slice
+  -> mark the Task BLOCKED and report the delta
+  -> $define-requirement -> new complete revision -> explicit approval
+  -> update Task and resume through $deliver-change
+```
+
 The approval checkpoint occurs once for the current contract. The Agent does not
 request confirmation between Skills unless scope, user-visible behavior, public
 contracts, cost, security, or material risk changes.
@@ -232,10 +268,11 @@ and evidence to the next routed workflow. At handoff or completion it reports:
 | `REMAINING_RISK` | Known residual risk after the current stage |
 | `NEXT_ROUTE` | The next Skill or direct completion path |
 
-For active L1 or L2 work, the handoff also carries `CONTRACT_REF` and
-`CONTRACT_REVISION`. Approval belongs to that revision, not to a topic in
-general. The full contract stays in its owning conversation, Issue, PR,
-specification, design, or tracker instead of being copied into every handoff.
+For active L1 or L2 work, the handoff also carries `CONTRACT_REF`,
+`CONTRACT_REVISION`, and `ARCHITECTURE_REF`. Approval belongs to that revision,
+not to a topic in general. The full contract stays in the exact Task file;
+Issue, PR, specification, design, or tracker entries hold external evidence and
+history instead of duplicating the active state.
 
 Example handoff from a localized fix:
 
@@ -256,11 +293,11 @@ envelope.
 ## How Long Work Stays Aligned
 
 `AGENTS.md` is the stable project guide, not the current feature backlog or task
-log. A short L1 change may keep its versioned contract in the conversation. A
-multi-session or L2 change reuses one durable Issue, PR, specification, design,
-or tracker. Its checkpoint stores only the contract reference and revision,
-current slice, allowed scope, dependencies, status, acceptance evidence,
-blocker, and one next action.
+log. Every approved L1/L2 delivery uses one exact Task file, defaulting to the
+root `TASK.md`. It stores the contract and only the latest checkpoint: current
+slice, allowed scope, dependencies, status, acceptance evidence, blocker, and
+one next action. An external Issue, PR, specification, design, or tracker may
+hold history, but it does not replace the local Task during execution.
 
 When the user adds a requirement or changes behavior, scope, acceptance, cost,
 security, or material risk, the current approval no longer applies. The active
@@ -270,12 +307,12 @@ not trigger another approval.
 
 Before a new file is created, it must map to the approved component scope and a
 current acceptance criterion or bounded slice. Ordinary implementation files do
-not enter `AGENTS.md`; only durable changes to modules, entry points, ownership,
-commands, interfaces, data, or risk boundaries update the project guide. After
-context reduction or session resume, the Agent rereads the rules, current
-contract, latest checkpoint, and Git state before continuing. If a required
-source is unavailable or the revision and scope no longer agree, it stops and
-returns to `$define-requirement` instead of reconstructing intent from memory.
+not enter `AGENTS.md` or `ARCHITECTURE.md`; only durable current facts update
+Architecture. After context reduction or session resume, the Agent rereads
+`AGENTS.md`, the exact Task, the exact Architecture reference, and Git state
+before continuing. If a required source is unavailable or the revision and
+scope no longer agree, it stops and returns to `$define-requirement` instead of
+reconstructing intent from memory.
 
 ## Current Workflow Guarantees
 
@@ -326,13 +363,12 @@ license or distribution boundaries, or runtime facts an agent must know before
 editing. Update the root too for repository-wide facts.
 
 For an internal refactor or small fix that leaves those facts unchanged,
-`$sync-project-guide` returns `GUIDE_NO_UPDATE` with a reason and makes an
-independent README decision. Authorized edits end as `GUIDE_UPDATED` /
-`README_UPDATED`; check-only or out-of-scope findings end as
-`GUIDE_UPDATE_REQUIRED` / `README_UPDATE_REQUIRED`; unchanged surfaces end as
-`GUIDE_NO_UPDATE` / `README_NO_UPDATE`. One change may affect both surfaces. Add
-a deeper architecture document only when durable detail no longer fits the
-orientation guide.
+`$sync-project-guide` returns independent `GUIDE_NO_UPDATE`,
+`ARCHITECTURE_NO_UPDATE`, and README decisions with reasons. Authorized edits
+end as the corresponding `*_UPDATED` results; check-only or out-of-scope
+findings end as the corresponding `*_UPDATE_REQUIRED` results. Task progress is
+not a Guide or Architecture update. Add a deeper architecture document only
+when durable detail no longer fits the current map.
 
 ## Grow by Evidence
 
@@ -413,6 +449,10 @@ not upstream project text or code:
   repository-specific architecture and runtime-fact map;
   [DeerFlow](https://github.com/bytedance/deer-flow) informed root/module
   layering and deterministic boundary checks.
+- [AI Agents in Depth](https://github.com/bojieli/ai-agent-book/tree/060c42d5373a6b281771acbe3d11d48e76ff6978)
+  and its Hermes experiment informed the task-contract, verification, and
+  explicit-stop-condition pattern. This repository independently applies the
+  method and does not copy Hermes task or report text.
 - Tencent Technology Engineering's [end-to-end Skill
   workflow](https://mp.weixin.qq.com/s/mGGIbFyF4U1PrBJVdfgcvg) informed staged
   narrowing, checkpoints, failure classification, evidence chains, and
